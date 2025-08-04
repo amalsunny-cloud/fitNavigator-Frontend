@@ -273,6 +273,7 @@
   align-items: center;
   gap: 0.5rem;
   transition: all 0.2s;
+  
 }
 
 .download-btn:hover {

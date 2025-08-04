@@ -41,6 +41,11 @@ const ViewAttendance = () => {
 
   const downloadPDF = () => {
     const input = document.getElementById("attendance-report");
+    const downloadBtn = document.querySelector(".download-btn");
+
+    if(downloadBtn){
+      downloadBtn.style.display = "none";
+    }
   
     html2canvas(input, {
       scale: 1, 
@@ -72,7 +77,21 @@ const ViewAttendance = () => {
       }
   
       pdf.save("Attendance-Report.pdf");
-    });
+
+
+      if(downloadBtn){
+        downloadBtn.style.display = "block";
+      }
+
+    }).catch((err)=>{
+      console.error("Error generating PDF",err);
+      if(downloadBtn){
+        downloadBtn.style.display = "block";
+      
+      }
+      
+    })
+    ;
   };
 
 
@@ -385,39 +404,20 @@ const ViewAttendance = () => {
               </p>
             </div>
             <h3 className="chart-title">Attendance Summary</h3>
-            {/* <div style={{ width: "50%", height: 400 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={attendanceGraphData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#4B5563" />
-                  <XAxis dataKey="name" stroke="#5c5470" />
-                  <YAxis stroke="#5c5470" />
-                  <Tooltip
-                    contentStyle={{ backgroundColor: "white", border: "none" }}
-                  />
-                  <Legend />
-                  <Bar dataKey="Present" fill="#10B981" barSize={50} />
-                  <Bar dataKey="Absent" fill="#EF4444" barSize={50} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div> */}
-
-
-
-
-
+            
 <div style={{ 
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     width: '100%',
-    height: '50vh', // or your preferred height
+    height: '50vh', 
     minHeight: '400px'
 }}>
     <div style={{ 
         width: "60%", 
         height: 400,
-        backgroundColor: 'rgba(30, 41, 59, 0.7)', // Optional: match your card background
-        borderRadius: '24px', // Optional: match your card style
+        backgroundColor: 'rgba(30, 41, 59, 0.7)', 
+        borderRadius: '24px', 
         padding: '20px'
     }}>
         <ResponsiveContainer width="100%" height="100%">
@@ -442,18 +442,13 @@ const ViewAttendance = () => {
 </div>
 
 
-
-          <button onClick={downloadPDF} className="download-btn">
+          <button onClick={downloadPDF} className="download-btn d-flex justify-content-center">
             <Download size={20} className="me-2" /> Download PDF
           </button>
 
           </div>
         </div>
-      {/* ) */}
-      {/* } */}
-
       
-
     </>
   );
 };

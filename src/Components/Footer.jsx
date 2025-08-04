@@ -5,8 +5,8 @@ import { MDBFooter, MDBContainer, MDBRow, MDBCol, MDBIcon } from 'mdb-react-ui-k
 function Footer() {
   return (
     <>
-      <MDBFooter bgColor='light' className='text-center text-lg-start text-muted mt-5 pt-3'>
-      <section className='d-flex justify-content-center justify-content-lg-between p-4 border-bottom'>
+      <MDBFooter bgColor='light' className='text-center text-lg-start text-muted mt-3 pt-3 pb-0 px-0'>
+      <section className='d-flex justify-content-center justify-content-lg-around pt-2 border-bottom'>
         <div className='me-5 d-none d-lg-block'>
           <span className='fw-bold'>Get connected with us on social networks:</span>
         </div>
@@ -34,7 +34,7 @@ function Footer() {
       </section>
 
       <section className=''>
-        <MDBContainer className='text-center text-md-start mt-5'>
+        <MDBContainer className='text-center text-md-start mt-2'>
           <MDBRow className='mt-3'>
             <MDBCol md="3" lg="4" xl="3" className='mx-auto mb-4'>
               <h6 className='text-uppercase fw-bold mb-4'>
@@ -87,7 +87,7 @@ function Footer() {
         </MDBContainer>
       </section>
 
-      <div className='text-center p-4' style={{ backgroundColor: 'rgba(0, 0, 0, 0.05)' }}>
+      <div className='text-center p-4 py-3' style={{ backgroundColor: 'rgba(0, 0, 0, 0.05)' }}>
         © 2025 Copyright:
         <a className='text-reset fw-bold text-decoration-none' href=''>
           fitnavigator.com
