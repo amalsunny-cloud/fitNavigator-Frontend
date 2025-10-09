@@ -1,7 +1,8 @@
 
 .trainer-headers {
-    background: linear-gradient(135deg, #fe4400, #8e48ff);
-    /* background: linear-gradient(135deg, #0254ab, #3b0e85); */
+    /* background: linear-gradient(135deg, #fe4400, #8e48ff); */
+        background: linear-gradient(135deg, #000000, #c6c6c6);
+
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 
     position: fixed;
@@ -14,10 +15,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    /* max-width: 1200px; */
     width: 100%;
     margin: 0 auto;
-    /* padding: 0 10px; */
     text-align: center;
 
 

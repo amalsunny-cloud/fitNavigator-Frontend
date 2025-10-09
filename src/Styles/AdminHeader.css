@@ -1,6 +1,6 @@
 .admin-hheader {
-    background: linear-gradient(135deg, #9e0303, #024602);
-    /* background: linear-gradient(135deg, #0254ab, #3b0e85); */
+    background: linear-gradient(135deg, #000000, #c6c6c6);
+    /* background: linear-gradient(135deg, #9e0303, #024602); */
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     position: fixed;
     width: 100%;

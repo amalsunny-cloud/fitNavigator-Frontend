@@ -83,7 +83,7 @@ function Home() {
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse id="basic-navbar-nav">
             <Nav className="ms-auto">
-              <Nav.Link href="#one" className="fw-bold mx-2">
+              <Nav.Link href="#one" className="fw-bold">
                 Features
               </Nav.Link>
               <NavDropdown
