@@ -112,7 +112,7 @@ function Home() {
 
       <div
         className="container-fluid rounded bg-secondary"
-        style={{ width: "100%", paddingLeft: "90px" , paddingBottom:"40px" }}
+        style={{ width: "100%" , paddingBottom:"40px" }}
       >
         <Row className="align-items-center p-4">
           <Col sm={12} md={6}>
