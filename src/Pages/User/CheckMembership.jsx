@@ -22,6 +22,11 @@ const CheckMembership = () => {
   const userId = sessionStorage.getItem("userId");
   console.log("userId is", userId);
 
+  const now = new Date();
+  const hasExpiredMembership = membershipData.some((item)=> new Date(item.endDate) < now);
+
+  console.log("hasExpiredMembership 28:", hasExpiredMembership);
+
   useEffect(() => {
     const fetchMembershipData = async () => {
       try {
@@ -244,7 +249,7 @@ const CheckMembership = () => {
                   alignItems:"center",
                 }}>
               {/* Active Memberships */}
-              {membershipData.length > 0 ? (
+              {membershipData.length > 0 && !hasExpiredMembership ? (
                 membershipData.map((membership, index) => (
                   <div className="membership-card active-card" key={index}>
                     <span className="sstatus-badge active-badge">Active</span>
@@ -268,12 +273,12 @@ const CheckMembership = () => {
                 ))
               ) : (
                 <div>
-                <p style={{color:"red",fontSize:"24px"}}>No active memberships !</p>
+                <p style={{color:"red",fontSize:"1.15rem"}}>No active memberships !</p>
                 </div>
               )}
 
               {/* Scheduled Memberships */}
-              {scheduledMemberships.length > 0 &&
+              {scheduledMemberships.length > 0 && !hasExpiredMembership?(
                 scheduledMemberships.map((membership, index) => (
                   <div className="membership-card scheduled-card" key={index}>
                     <span className="sstatus-badge scheduled-badge">
@@ -296,7 +301,12 @@ const CheckMembership = () => {
                       {moment(membership.endDate).format("DD-MM-YYYY")}</span>
                     </p>
                   </div>
-                ))}
+                ))
+              ):(
+                <div>
+                <p style={{color:"red",fontSize:"1.15rem"}}>No scheduled memberships !</p>
+                </div>
+              )}
             </div>
 
             {/* <Button variant="primary" onClick={handleShow}>

@@ -63,11 +63,6 @@ const MarkUserAttendance = () => {
       console.log("response after:", response.data.data);
       
 
-
-      
-
-
-
       // Extracting user objects from assignedUsers response
       const users = response.data.data.map((item) => item.user);
       console.log("users in 67:",users);

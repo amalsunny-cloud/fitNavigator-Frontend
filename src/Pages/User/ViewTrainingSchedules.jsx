@@ -13,7 +13,6 @@ const ViewTrainingSchedules = () => {
   const fetchTrainingSchedules = async () => {
     try {
       console.log("Inside fetchTrainingSchedules");
-      
 
       const response = await axios.get(
         `${import.meta.env.VITE_API_URL}/gettrainer-schedules/${userId}`
@@ -36,7 +35,7 @@ const ViewTrainingSchedules = () => {
       setMockTrainingSchedules(formattedSessions);
     } catch (error) {
       console.error("error at fetching training schedules", error);
-      toast.error("Error fetching trainer schedules")
+      toast.error("Error fetching trainer schedules");
     }
   };
 
@@ -44,88 +43,68 @@ const ViewTrainingSchedules = () => {
     fetchTrainingSchedules();
   }, []);
 
-  // Function to format date
-  // const formatDate = (dateString) => {
-  //   return new Date(dateString).toLocaleDateString('en-US', {
-  //     weekday: 'long',
-  //     year: 'numeric',
-  //     month: 'long',
-  //     day: 'numeric'
-  //   });
-  // };
-
-  // Function to format time
-  // const formatTime = (timeString) => {
-  //   return new Date(`2025-01-01T${timeString}`).toLocaleTimeString('en-US', {
-  //     hour: 'numeric',
-  //     minute: '2-digit'
-  //   });
-  // };
-
   return (
     <>
       <Header />
       <div className="schedule-management-container">
-        <h2 className="">Training Schedules</h2>
+        <div className="schedule-page-inner">
+          <h2 className="schedule-page-title">Training Schedules</h2>
 
-        <div className="img-container-session">
-          <img src={session} alt="session" />
-        </div>
+          <div className="schedule-content-layout">
+            <div className="img-container-session">
+              <img
+                src={session}
+                alt="Training session illustration"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
 
-        <div className="main-section-for-schedules">
-          <div className="header-section mb-4">
-            <p className="">View all upcoming training sessions</p>
-          </div>
+            <div className="main-section-for-schedules">
+              <div className="header-section">
+                <p className="schedule-subtitle">
+                  View all upcoming training sessions
+                </p>
+              </div>
 
-          <div className="schedule-container-main">
-            {/* <div className="view-row mt-5"> */}
-            {console.log("mockSchedules:", mockSchedules)}
-            {mockSchedules.map((schedule, index) => (
-              <div key={index} className="col-md-4">
-                <div className="view-schedule-card">
-                  <div className="view-card-header">
-                    <h3>{schedule.sessionName}</h3>
-                  </div>
-                  <div className="view-card-body">
-                    <div className="schedule-info">
-                      <div className="info-row">
-                        {/* <span className="info-label">Date:</span> */}
-                        <span className="info-value">
-                          {moment(schedule.date).format("DD-MM-YYYY")}
-                        </span>
-                      </div>
-                      <div className="info-row">
-                        {/* <span className="info-label">Time:</span> */}
-                        <span className="info-value">
-                          {moment(schedule.time, "HH:mm").format("hh-mm A")}
-                        </span>
+              {mockSchedules.length > 0 ? (
+                <div className="schedule-container-main">
+                  {console.log("mockSchedules:", mockSchedules)}
+                  {mockSchedules.map((schedule, index) => (
+                    <div key={index} className="schedule-grid-item">
+                      <div className="view-schedule-card">
+                        <div className="view-card-header">
+                          <h3>{schedule.sessionName}</h3>
+                        </div>
+                        <div className="view-card-body">
+                          <div className="schedule-info">
+                            <div className="info-row">
+                              <span className="info-value">
+                                {moment(schedule.date).format("DD-MM-YYYY")}
+                              </span>
+                            </div>
+                            <div className="info-row">
+                              <span className="info-value">
+                                {moment(schedule.time, "HH:mm").format(
+                                  "hh-mm A"
+                                )}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ))}
                 </div>
-              </div>
-            ))}
-            {/* </div> */}
-          </div>
-
-          {mockSchedules.length === 0 && (
-            <div className="text-center py-5">
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignContent: "center",
-                  height: "120px",
-                }}
-              >
-                <p
-                  style={{ color: "red", marginTop: "50px", fontSize: "24px" }}
-                >
-                  No training schedules available right now !
-                </p>
-              </div>{" "}
+              ) : (
+                <div className="empty-schedules-state">
+                  <p className="empty-schedules-text">
+                    No training schedules available right now !
+                  </p>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       </div>
 

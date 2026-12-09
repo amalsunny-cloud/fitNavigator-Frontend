@@ -19,7 +19,7 @@ const UserProfile = ({ showModal, handleClose }) => {
   const navigate = useNavigate();
   const userId = sessionStorage.getItem("userId");
 
-  // Fetch trainer profile on initial load
+  // Fetch user profile on initial load
   useEffect(() => {
     const fetchUserProfile = async () => {
       try {
@@ -31,7 +31,7 @@ const UserProfile = ({ showModal, handleClose }) => {
         setUserProfile({ username, purpose, profileImage });
       } catch (error) {
         console.error(
-          "Error fetching trainer profile:",
+          "Error fetching user profile:",
           error.response?.data || error.message
         );
       }
@@ -46,9 +46,9 @@ const UserProfile = ({ showModal, handleClose }) => {
   const handleImageChange = (event) => {
     const file = event.target.files[0];
     if (file) {
-      setProfileImage(file); // Store the raw file for upload
+      setProfileImage(file);
       const reader = new FileReader();
-      reader.onload = () => setPreviewImage(reader.result); // Set preview image as base64
+      reader.onload = () => setPreviewImage(reader.result);
       reader.readAsDataURL(file);
     }
   };
@@ -56,45 +56,39 @@ const UserProfile = ({ showModal, handleClose }) => {
   // Save image to the server
   const handleSaveImage = async () => {
     try {
+      if (!userId) {
+        alert("User ID not found. Please log in again.");
+        return;
+      }
+
       if (!profileImage) {
         alert("Please upload an image first");
         return;
       }
 
-      // Create FormData object
       const formData = new FormData();
       console.log("File to upload:", profileImage);
-      console.log("FormData created:", formData);
-
-  
       formData.append("profileImage", profileImage);
+      console.log("FormData created 2nd:", formData);
 
-      // Send FormData to the server
       const response = await axios.put(
         `${import.meta.env.VITE_API_URL}/user/${userId}/profile-image`,
         formData
       );
-      // or
-      // const response = await axios.put(
-      //   `${import.meta.env.VITE_API_URL}/user/${userId}/profile-image`,
-      //   formData,
-      //   {
-      //     headers: { "Content-Type": "multipart/form-data" },
-      //   }
-      // );
 
-      alert(response.data.message); // Show success message
+      alert(response.data.message);
       setUserProfile((prev) => ({
         ...prev,
-        profileImage: response.data.profileImage, // Update with the new image URL
+        profileImage: response.data.profileImage,
       }));
-      setPreviewImage(null); // Clear the preview
+      setProfileImage(null);
+      setPreviewImage(null);
     } catch (error) {
       console.error(
         "Error updating profile image:",
         error.response?.data || error.message
       );
-      alert("Failed to update profile image");
+      alert(error.response?.data?.message || "Failed to update profile image");
     }
   };
 
@@ -110,11 +104,12 @@ const UserProfile = ({ showModal, handleClose }) => {
       className="right-side-modal-user"
       backdrop="static"
       dialogClassName="right-modal-dialog"
+      centered
     >
       <Modal.Header closeButton>
-        <Modal.Title>User Profile</Modal.Title>
+        <Modal.Title className="fw-bold fs-5 m-0">User Profile</Modal.Title>
       </Modal.Header>
-      <Modal.Body>
+      <Modal.Body className="p-0">
         <div className="user-profile">
           {/* Profile Picture Section */}
           <div className="profile-picture-container">
@@ -134,7 +129,7 @@ const UserProfile = ({ showModal, handleClose }) => {
                   className="profile-image"
                 />
               ) : (
-                <div className="">Upload</div>
+                <div className="placeholder-image">Upload</div>
               )}
             </div>
 
@@ -143,29 +138,36 @@ const UserProfile = ({ showModal, handleClose }) => {
               <input
                 id="file-upload"
                 type="file"
-                accept="image/*"
+                accept="image/png, image/jpeg, image/jpg"
                 onChange={handleImageChange}
                 className="hidden-file-input"
               />
               <label htmlFor="file-upload" className="file-upload-btn">
-                <Upload className="upload-icon" />
-                Choose File
+                <Upload className="upload-icon" aria-hidden="true" />
+                <span>Choose File</span>
               </label>
             </div>
+              <p className="file-upload-info">
+                Only PNG, JPEG, and JPG files are allowed.
+              </p>
           </div>
 
           {/* User Details */}
-          <h5>{userProfile.username}</h5>
-          <p style={{ color: "green", fontWeight: "bold" }}>
-            Goal: {userProfile.purpose}
-          </p>
+          <h5 className="user-profile-name">{userProfile.username}</h5>
+          <p className="user-profile-goal">Goal: {userProfile.purpose}</p>
 
-          <Button variant="success" onClick={handleSaveImage}>
-            Save Image
-          </Button>
-          <Button onClick={handleLogout} className="logout-user-profile">
-            Logout
-          </Button>
+          <div className="profile-actions">
+            <Button
+              variant="success"
+              onClick={handleSaveImage}
+              className="save-profile-btn"
+            >
+              Save Image
+            </Button>
+            <Button onClick={handleLogout} className="logout-user-profile">
+              Logout
+            </Button>
+          </div>
         </div>
       </Modal.Body>
     </Modal>

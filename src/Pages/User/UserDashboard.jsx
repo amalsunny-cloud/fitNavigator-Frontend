@@ -90,7 +90,7 @@ const UserDashboard = () => {
         console.log("User Progress:", response.data);
 
         if (Object.keys(response.data).length < 2) {
-          setProgress("Add one day's data too");
+          setProgress("Nil");
         }
         console.log("User Progress DAta:", response.data.progressPercentage);
 
@@ -206,14 +206,6 @@ const UserDashboard = () => {
   console.log("resultedStatus 178:", resultedStatus);
   console.log("combinedDatasDashboard 178:", combinedDatasDashboard);
 
-  // const stats = [
-  //   { title: "Current Plan", value: resultedPlan.length>0 ?resultedPlan : "Nil"  },
-  //   { title: "Days Attended", value: attendanceCount || "Nil" },
-  //   { title: "Progress %", value: progress || "Nil" },
-  //   { title: "Schedule & date", value: `${combinedDatasDashboard.sessionName } & ${combinedDatasDashboard.date}  `, clickable: true},
-  //   { title: "Payment Status", value: resultedStatus.length>0 ?resultedStatus: "Nil" },
-  // ];
-
   const stats = [
     {
       title: "Current Plan",
@@ -235,8 +227,6 @@ const UserDashboard = () => {
     },
     {
       title: "Upcoming Session",
-      // value: `${combinedDatasDashboard.sessionName} | ${combinedDatasDashboard.date}` ,
-
       value:
         combinedDatasDashboard.sessionName && combinedDatasDashboard.date
           ? `${combinedDatasDashboard.sessionName} | ${combinedDatasDashboard.date}`
@@ -246,82 +236,6 @@ const UserDashboard = () => {
       clickable: true,
     },
   ];
-
-  const sidebarStyle = {
-    position: "fixed",
-    top: "0",
-    left: isMenuOpen ? "0" : "-400px",
-    width: "400px",
-    height: "100%",
-    // backgroundColor: '#fff',
-    background: "linear-gradient(to right,#295f4e,rgb(108, 143, 114))",
-
-    boxShadow: "2px 0 5px rgba(0, 0, 0, 0.1)",
-    transition: "left 0.3s ease",
-    zIndex: "1000",
-    padding: "20px",
-  };
-
-  const overlayStyle = {
-    position: "fixed",
-    top: "0",
-    left: "0",
-    width: "100%",
-    height: "100%",
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    zIndex: "999",
-    display: isMenuOpen ? "block" : "none",
-  };
-
-  const hamburgerStyle = {
-    position: "fixed",
-    top: "10px",
-    left: "10px",
-    width: "30px",
-    height: "30px",
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "space-around",
-    cursor: "pointer",
-    zIndex: "1001",
-  };
-
-  const barStyle = {
-    width: "100%",
-    height: "4px",
-    margin: "3px",
-    marginTop: "3px",
-    // backgroundColor: '#fff',
-    backgroundColor: "rgb(178, 199, 150)",
-  };
-
-  const cardStyle = {
-    // backgroundColor: '#d4edda',
-    background: "linear-gradient(to right,#eeeeee, #d4edda)",
-
-    border: "1px solid rgb(187, 238, 199)",
-    borderRadius: "8px",
-    padding: "20px",
-    // margin: '45px 0',
-    margin: "30px 10px 10px 10px",
-    boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-    textAlign: "center",
-    textDecoration: "none",
-  };
-
-  const buttonStyle = {
-    position: "absolute",
-    top: "10px",
-    right: "10px", // Align the button to the top-right
-    padding: "10px 20px",
-    backgroundColor: "#036e28",
-    color: "#fff",
-    width: "100px",
-    border: "none",
-    borderRadius: "5px",
-    cursor: "pointer",
-    margin: "0px 0px 20px 0px",
-  };
 
   const linkStyle = {
     textDecoration: "none",
@@ -368,6 +282,7 @@ const UserDashboard = () => {
       console.error("Error at fetchSchedulesOfUserDashboard");
     }
   };
+
   const fetchPlanForDashboard = async () => {
     try {
       console.log("Inside the frontend fetchPlanForDashboard");
@@ -455,7 +370,6 @@ const UserDashboard = () => {
         { present: 0, absent: 0 }
       );
 
-      // const calculationForMonth = Object.keys(AttendanceCount).length
       const totalDayss = AttendanceCount.present + AttendanceCount.absent;
       const presentPercentage = (AttendanceCount.present / totalDayss) * 100;
       const final = presentPercentage.toFixed(2);
@@ -480,10 +394,6 @@ const UserDashboard = () => {
   useEffect(() => {
     fetchProgressHistory();
   }, []);
-
-  // useEffect(() => {
-  //   updateChartData(progressHistory);
-  // }, [progressHistory, fitnessGoal]);
 
   useEffect(() => {
     if (progressHistory.length > 0) {
@@ -562,19 +472,10 @@ const UserDashboard = () => {
   const renderProgressChart = () => {
     if (progressDatas.length === 0) {
       return (
-        <div className="chart-card" style={{ width: "450px" }}>
+        <div className="chart-card w-full max-w-md mx-auto">
           <h3 className="chart-title">Fitness Progress</h3>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignContent: "center",
-              height: "100px",
-            }}
-          >
-            <p style={{ color: "red", marginTop: "100px" }}>
-              No progress data available
-            </p>
+          <div className="flex justify-center items-center h-28">
+            <p className="text-red-500 mt-24">No progress data available</p>
           </div>
         </div>
       );
@@ -583,35 +484,10 @@ const UserDashboard = () => {
     const metrics = goalMetrics[userFitnessGoal] || [];
 
     return (
-      <div className="chart-card" style={{ width: "650px" }}>
+      <div className="chart-card w-full max-w-3xl mx-auto">
         <h3 className="chart-title">Fitness Progress ({userFitnessGoal})</h3>
-        <div className="chart">
+        <div className="chart w-full">
           {console.log("progressDatas:", progressDatas)}
-          {/* <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={progressDatas}>
-              <defs>
-                <linearGradient id="colorProgress" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#388e3c" stopOpacity={1} />
-                  <stop offset="100%" stopColor="#8bc34a" stopOpacity={0.9} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              {metrics.map((metric, index) => (
-                <Bar
-                  key={metric.key}
-                  dataKey={metric.key}
-                  radius={[40, 0, 0, 0]}
-                  barSize={70}
-                  fill="url(#colorProgress)" 
-                />
-              ))}
-            </BarChart>
-          </ResponsiveContainer> */}
-
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={progressDatas}>
               <defs>
@@ -683,18 +559,21 @@ const UserDashboard = () => {
       console.error("Error fetching progress history:", error);
     }
   };
+
   return (
     <>
       {/* Hamburger Menu Icon */}
-      {/* <div style={hamburgerStyle} onClick={() => setIsMenuOpen(!isMenuOpen)}>
-        <div style={barStyle}></div>
-        <div style={barStyle}></div>
-        <div style={barStyle}></div>
-      </div> */}
-
       <div
         className="hamburger-menu"
         onClick={() => setIsMenuOpen(!isMenuOpen)}
+        role="button"
+        tabIndex={0}
+        aria-label="Toggle sidebar menu"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            setIsMenuOpen(!isMenuOpen);
+          }
+        }}
       >
         <div className="menu-bar"></div>
         <div className="menu-bar"></div>
@@ -702,8 +581,6 @@ const UserDashboard = () => {
       </div>
 
       {/* Overlay */}
-      {/* <div style={overlayStyle} onClick={() => setIsMenuOpen(false)}></div> */}
-
       <div
         className={`sidebar-overlay ${isMenuOpen ? "active" : ""}`}
         onClick={() => setIsMenuOpen(false)}
@@ -712,45 +589,75 @@ const UserDashboard = () => {
       {/* Sidebar */}
       <div className={`glassmorphic-sidebar ${isMenuOpen ? "open" : ""}`}>
         <button
+          type="button"
           className="user-profile-button-hover-scale"
           onClick={handleShowModal}
         >
-          <User size={18} style={{ marginRight: "7px" }} />
+          <User size={18} className="me-2 shrink-0" />
           My Profile
         </button>
 
         <div className="navigation-links">
-          <Link to="/user/viewassignedplans" className="hover-scale">
-            <Activity size={20} />
+          <Link
+            to="/user/viewassignedplans"
+            className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <Activity size={20} className="shrink-0" />
             Workout Plans
           </Link>
-          <Link to="/user/checkmembership" className="hover-scale">
-            <DollarSign size={20} />
+          <Link
+            to="/user/checkmembership"
+            className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <DollarSign size={20} className="shrink-0" />
             Membership
           </Link>
-          <Link to="/user/trackworkout" className="hover-scale">
-            <Trophy size={20} />
+          <Link
+            to="/user/trackworkout"
+            className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <Trophy size={20} className="shrink-0" />
             Progress Tracking
           </Link>
-          <Link to="/user/viewattendance" className="hover-scale">
-            <Calendar size={20} />
+          <Link
+            to="/user/viewattendance"
+            className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <Calendar size={20} className="shrink-0" />
             Attendance
           </Link>
-          <Link to="/user/viewtraining" className="hover-scale">
-            <Calendar size={20} />
+          <Link
+            to="/user/viewtraining"
+            className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <Calendar size={20} className="shrink-0" />
             Schedule
           </Link>
-          <Link to="/user/messageUser" className="hover-scale">
-            <MessageSquare size={20} />
+          <Link
+            to="/user/messageUser"
+            className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <MessageSquare size={20} className="shrink-0" />
             Messages
           </Link>
 
           <Link
-            onClick={() => setShowPasswordModal(true)}
+            to="#"
+            onClick={(e) => {
+              e.preventDefault();
+              setIsMenuOpen(false);
+              setShowPasswordModal(true);
+            }}
             style={linkStyle}
             className="hover-scale"
           >
-            <Lock size={20} />
+            <Lock size={20} className="shrink-0" />
             Change Password
           </Link>
         </div>
@@ -761,9 +668,9 @@ const UserDashboard = () => {
         onClose={() => setShowPasswordModal(false)}
       />
 
-      <div className="user-dashboard-container">
+      <div className="user-dashboard-container px-3 sm:px-5 lg:px-8 py-4 sm:py-6">
         {/* Header */}
-        <div className="dashboard-header">
+        <div className="dashboard-header rounded-2xl">
           <h1 className="neon-title-user">User Dashboard</h1>
           <div className="header-controls">
             <NotificationBell userId={user._id} />
@@ -780,11 +687,10 @@ const UserDashboard = () => {
               key={index}
               className={`metric-card ${stat.clickable ? "clickable" : ""}`}
               style={{ background: stat.gradient }}
-              // onClick={stat.clickable ? handleShowScheduleModal : undefined}
             >
-              <div className="metric-icon">{stat.icon}</div>
-              <h3 className="metric-title">{stat.title}</h3>
-              <p className="metric-value">{stat.value}</p>
+              <div className="metric-icon mb-3">{stat.icon}</div>
+              <h3 className="metric-title mb-1">{stat.title}</h3>
+              <p className="metric-value mb-0 break-words">{stat.value}</p>
             </div>
           ))}
         </div>
@@ -881,10 +787,7 @@ const UserDashboard = () => {
               ) : (
                 <div className="data-empty-state">
                   <div className="empty-state-icon">📊</div>
-                  <p
-                    className="empty-state-text"
-                    style={{ color: "red", fontSize: "24px" }}
-                  >
+                  <p className="empty-state-text text-amber-300 m-0">
                     No attendance data available
                   </p>
                 </div>
@@ -901,7 +804,6 @@ const UserDashboard = () => {
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={progressDatas}>
                     <defs>
-                      {/* Dynamic gradient definitions based on fitness goal */}
                       {goalMetrics[userFitnessGoal]?.map((metric) => (
                         <linearGradient
                           key={`gradient-${metric.key}`}
@@ -946,7 +848,6 @@ const UserDashboard = () => {
 
                     <Legend />
 
-                    {/* Dynamic bars based on fitness goal */}
                     {goalMetrics[userFitnessGoal]?.map((metric) => (
                       <Bar
                         key={metric.key}
@@ -960,10 +861,8 @@ const UserDashboard = () => {
                 </ResponsiveContainer>
               ) : (
                 <div className="data-empty-state">
-                  <p
-                    className="empty-state-text"
-                    style={{ color: "red", fontSize: "24px" }}
-                  >
+                  <div className="empty-state-icon">📈</div>
+                  <p className="empty-state-text text-amber-300 m-0">
                     No progress data available
                   </p>
                 </div>
