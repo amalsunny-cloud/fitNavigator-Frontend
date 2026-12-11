@@ -5,8 +5,7 @@ import TrainerHeader from "../../Components/Trainer/TrainerHeader";
 import { UserContext } from "../../Context/UserContext";
 import axios from "axios";
 
-import toast, { Toaster } from 'react-hot-toast';
-
+import toast, { Toaster } from "react-hot-toast";
 
 const WorkoutDiet = () => {
   const { userName } = useContext(UserContext);
@@ -79,22 +78,23 @@ const WorkoutDiet = () => {
       setWorkoutDetails(workoutDetails);
     } catch (error) {
       console.error("Error fetching workouts:", error);
-      toast.error("Error fetching workouts")
+      toast.error("Error fetching workouts");
     }
   };
 
   // Fetch all diet plans
   const fetchDietPlans = async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/get-dietplans`);
+      const response = await axios.get(
+        `${import.meta.env.VITE_API_URL}/get-dietplans`
+      );
       setDietPlans({
         message: response.data.message || "Successfully fetched diet plans",
         response: response.data.response || [],
       });
     } catch (error) {
       console.error("Error fetching diet plans:", error);
-      toast.error("Error fetching diet plans")
-
+      toast.error("Error fetching diet plans");
     }
   };
 
@@ -132,7 +132,7 @@ const WorkoutDiet = () => {
             }
           );
 
-          toast.success("Updated Workout Successfully!")
+          toast.success("Updated Workout Successfully!");
           console.log("FormData after updateAssignWorkouts", formData);
 
           await fetchWorkouts();
@@ -148,7 +148,7 @@ const WorkoutDiet = () => {
             }
           );
 
-          toast.success("Updated Diet Plan Successfully!")
+          toast.success("Updated Diet Plan Successfully!");
 
           console.log("FormData after updateDietPlans", formData);
 
@@ -162,7 +162,7 @@ const WorkoutDiet = () => {
             userId: formData.userId,
           });
 
-          toast.success("Added Workouts Successfully!")
+          toast.success("Added Workouts Successfully!");
 
           await fetchWorkouts();
         } else {
@@ -172,7 +172,7 @@ const WorkoutDiet = () => {
             userId: formData.userId,
           });
 
-          toast.success("Added Diet Plans Successfully!")
+          toast.success("Added Diet Plans Successfully!");
 
           await fetchDietPlans();
         }
@@ -183,7 +183,7 @@ const WorkoutDiet = () => {
       setShowForm(false);
     } catch (error) {
       console.error("Error submitting plan:", error);
-      toast.error("Error submitting plan")
+      toast.error("Error submitting plan");
     }
   };
 
@@ -211,7 +211,7 @@ const WorkoutDiet = () => {
         );
 
         console.log("response1 is :", response1);
-        toast.success("Deleted workout successfully!")
+        toast.success("Deleted workout successfully!");
 
         await fetchWorkouts();
       } else {
@@ -221,13 +221,13 @@ const WorkoutDiet = () => {
         );
 
         console.log("response 2 is:", response2);
-        toast.success("Deleted DietPlan Successfully!")
+        toast.success("Deleted DietPlan Successfully!");
 
         await fetchDietPlans();
       }
     } catch (error) {
       console.error("Error deleting plan:", error);
-      toast.error("Error deleting plan")
+      toast.error("Error deleting plan");
     }
   };
 
@@ -251,20 +251,19 @@ const WorkoutDiet = () => {
           <h2 className="card-title">Workout and Diet Management</h2>
 
           <div className="search-bar-trainer-workout-diet">
-            {/* <div className="search-box"> */}
-            <Search className="search-icon-workout-diet" size={24} />
+            <Search className="search-icon-workout-diet" size={20} />
             <input
               type="text"
               placeholder="Search plans..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
-            {/* </div> */}
           </div>
 
           <div className="tabs">
             <div className="tab-buttons-container">
               <button
+                type="button"
                 className={`tab-button ${
                   activeTab === "workout" ? "active" : ""
                 }`}
@@ -273,6 +272,7 @@ const WorkoutDiet = () => {
                 Workout Plans
               </button>
               <button
+                type="button"
                 className={`tab-button ${activeTab === "diet" ? "active" : ""}`}
                 onClick={() => setActiveTab("diet")}
               >
@@ -284,6 +284,7 @@ const WorkoutDiet = () => {
           {activeTab === "workout" && (
             <div className="plan-section-trainer-workout-diet">
               <button
+                type="button"
                 className="add-btn-trainer-workout-diet"
                 onClick={() => {
                   setFormType("workout");
@@ -344,7 +345,10 @@ const WorkoutDiet = () => {
                     </select>
                   </div>
                   <div className="form-actions-trainer-workout-diet">
-                    <button type="submit" className="save-btn-trainer-workout-diet">
+                    <button
+                      type="submit"
+                      className="save-btn-trainer-workout-diet"
+                    >
                       <Check size={16} /> Save
                     </button>
                     <button
@@ -377,12 +381,14 @@ const WorkoutDiet = () => {
                         <td>
                           <div className="action-buttons-trainer-workout-diet">
                             <button
+                              type="button"
                               className="edit-btn-trainer-workout-diet"
                               onClick={() => handleEdit(plan, "workout")}
                             >
                               <Edit2 size={16} />
                             </button>
                             <button
+                              type="button"
                               className="delete-btn-trainer-workout-diet"
                               onClick={() => {
                                 console.log(
@@ -411,6 +417,7 @@ const WorkoutDiet = () => {
           {activeTab === "diet" && (
             <div className="plan-section-trainer-workout-diet">
               <button
+                type="button"
                 className="add-btn-trainer-workout-diet"
                 onClick={() => {
                   setFormType("diet");
@@ -501,19 +508,21 @@ const WorkoutDiet = () => {
                   </thead>
                   <tbody>
                     {filteredDietPlans.map((plan) => (
-                      <tr key={plan.id}>
+                      <tr key={plan._id || plan.id}>
                         <td>{plan.planname}</td>
                         <td>{plan.instructions}</td>
                         <td>{plan.userId.username}</td>
                         <td>
                           <div className="action-buttons-trainer-workout-diet">
                             <button
+                              type="button"
                               className="edit-btn-trainer-workout-diet"
                               onClick={() => handleEdit(plan, "diet")}
                             >
                               <Edit2 size={16} />
                             </button>
                             <button
+                              type="button"
                               className="delete-btn-trainer-workout-diet"
                               onClick={() => {
                                 console.log("diet delete clicked, plan:", plan);

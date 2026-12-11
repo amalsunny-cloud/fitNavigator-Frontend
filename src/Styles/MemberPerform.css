@@ -1,90 +1,131 @@
 /* General container styles */
 .member-perform-container {
-    display: flex;
-    width: 100%;
-    /* width: 1500px; */
-    height: 100vh;
-    /* background-color: #f8f9fa; */
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  padding-top: 4.5rem;
+  font-family: "Arial", sans-serif;
+  overflow-x: clip;
+  box-sizing: border-box;
+}
 
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  padding-top: 50px;
-    font-family: 'Arial', sans-serif;
+@media (min-width: 1024px) {
+  .member-perform-container {
+    flex-direction: row;
+    padding-top: 5rem;
   }
-  
-  /* Left side: User list */
+}
+
+/* Left side: User list */
+.user-list {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 1.25rem;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
   .user-list {
-    width: 50%;
-    padding: 20px;
-    /* background-color: #ffffff; */
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-
-    border-right: 1px solid #ddd;
+    padding: 1.75rem;
   }
-  
-  .user-list h2 {
-    margin-bottom: 20px;
-    /* color: #ffffff; */
-    /* color: #333; */
+}
 
+@media (min-width: 1024px) {
+  .user-list {
+    flex: 1 1 50%;
+    width: 50%;
+    padding: 2rem;
+    border-bottom: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+  }
+}
 
-    background: linear-gradient(90deg, #f95f00, #ffffff);
+.user-list h2 {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  font-weight: 700;
+  background: linear-gradient(90deg, #f95f00, #ffffff);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  }
-  
-  .user-list ul {
-    list-style-type: none;
-    padding: 0;
-  }
-  
-  .user-list li {
-    padding: 10px 15px;
-    margin-bottom: 10px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    background-color: #f9f9f9;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-  }
-  
-  .user-list li:hover {
-    background-color: #6d6d6d;
-    color: white;
-  }
-  
-  /* Right side: Performance modal container */
+}
+
+.user-list ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.user-list li {
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #f8fafc;
+  color: #0f172a;
+  cursor: pointer;
+  word-break: break-word;
+  transition: background-color 0.25s ease, color 0.25s ease,
+    transform 0.2s ease;
+  box-sizing: border-box;
+}
+
+.user-list li:last-child {
+  margin-bottom: 0;
+}
+
+.user-list li:hover {
+  background-color: #334155;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Right side: Performance modal container */
+.performance-modal-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 1.25rem;
+  background-color: #ffffff;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
   .performance-modal-container {
+    padding: 1.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .performance-modal-container {
+    flex: 1 1 50%;
     width: 50%;
-    padding: 20px;
-    background-color: #ffffff;
+    padding: 2rem;
   }
-  
-  
-  
-  /* Chart container */
-  .chart-container {
-    margin-top: 20px;
-  }
-  
-  .performance-modal h3 {
-    margin-bottom: 10px;
-    color: #444;
-  }
-  
-  .performance-modal p {
-    margin-bottom: 20px;
-    color: #666;
-  }
-  
-  /* Responsive design */
-  @media (max-width: 768px) {
-    .member-perform-container {
-      flex-direction: column;
-    }
-  
-    .user-list,
-    .performance-modal-container {
-      width: 100%;
-    }
-  }
-  
+}
+
+/* Chart container */
+.chart-container {
+  margin-top: 1.25rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.performance-modal h3 {
+  margin-bottom: 0.65rem;
+  color: #334155;
+}
+
+.performance-modal p {
+  margin-bottom: 1.25rem;
+  color: #475569;
+}

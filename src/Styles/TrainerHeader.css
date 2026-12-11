@@ -1,7 +1,9 @@
 
 .trainer-headers {
-    /* background: linear-gradient(135deg, #fe4400, #8e48ff); */
-        background: linear-gradient(135deg, #000000, #c6c6c6);
+    
+        /* background: linear-gradient(135deg, #000000, #c6c6c6); */
+
+        background: linear-gradient(135deg, #02804d 0%, #084530 100%);
 
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 

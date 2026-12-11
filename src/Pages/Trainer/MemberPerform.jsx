@@ -1,56 +1,59 @@
-import React, { useContext, useState,useEffect } from 'react';
-import PerformanceModal from '../../Components/Trainer/PerformanceModal';
-// import PerformanceModal from './PerformanceModal';
-import '../../Styles/MemberPerform.css'
-import TrainerHeader from '../../Components/Trainer/TrainerHeader';
-import { UserContext } from '../../Context/UserContext';
-import axios from 'axios'
+import React, { useContext, useState, useEffect } from "react";
+import PerformanceModal from "../../Components/Trainer/PerformanceModal";
+import "../../Styles/MemberPerform.css";
+import TrainerHeader from "../../Components/Trainer/TrainerHeader";
+import { UserContext } from "../../Context/UserContext";
+import axios from "axios";
 
 const MemberPerform = () => {
   const [selectedUser, setSelectedUser] = useState(null);
   const [showModal, setShowModal] = useState(false);
-  const [fetchedAssignedTrainerUser,setFetchedAssignedTrainerUser] = useState([])
-  const [userProgress,setUserProgress] = useState([])
+  const [fetchedAssignedTrainerUser, setFetchedAssignedTrainerUser] = useState(
+    []
+  );
+  const [userProgress, setUserProgress] = useState([]);
 
-  const trainerId = sessionStorage.getItem('trainerId');
+  const trainerId = sessionStorage.getItem("trainerId");
 
-  const fetchAssignedUsersofTrainer = async()=>{
-    try{
+  const fetchAssignedUsersofTrainer = async () => {
+    try {
       console.log("inside the fetchAssignedUsersofTrainer function");
       if (!trainerId) {
         console.error("Trainer ID is missing!");
         return;
-    }
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/get-all-users?trainerId=${trainerId}`)
+      }
+      const response = await axios.get(
+        `${import.meta.env.VITE_API_URL}/get-all-users?trainerId=${trainerId}`
+      );
 
-      console.log("response after in fetchAssignedUsersofTrainer:",response.data.data);
+      console.log(
+        "response after in fetchAssignedUsersofTrainer:",
+        response.data.data
+      );
 
-      // Extracting user objects from assignedUsers response
-      const users = response.data.data.map(item => item.user); 
-      setFetchedAssignedTrainerUser(users)  
-    }
-    catch(error){
-      console.error("Error at fetchAssignedUsersofTrainer function",error); 
+      const users = response.data.data.map((item) => item.user);
+      setFetchedAssignedTrainerUser(users);
+    } catch (error) {
+      console.error("Error at fetchAssignedUsersofTrainer function", error);
       setFetchedAssignedTrainerUser([]);
     }
-  }
+  };
 
-  const fetchUserProgress = async()=>{
-    try{
+  const fetchUserProgress = async () => {
+    try {
       console.log("Inside the frontend fetchUserProgress");
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/get-all-users-progress?trainerId=${trainerId}`)
+      const response = await axios.get(
+        `${import.meta.env.VITE_API_URL}/get-all-users-progress?trainerId=${trainerId}`
+      );
 
-      console.log("response after in fetchUserProgress:",response.data.data);
-  
-      setUserProgress(response.data.data)
-      
-    }
-    catch(error){
-      console.error("Error at frontend fetchUserProgress",error);
+      console.log("response after in fetchUserProgress:", response.data.data);
+
+      setUserProgress(response.data.data);
+    } catch (error) {
+      console.error("Error at frontend fetchUserProgress", error);
       setUserProgress([]);
-
     }
-  }
+  };
 
   useEffect(() => {
     if (trainerId) {
@@ -59,46 +62,46 @@ const MemberPerform = () => {
     }
   }, [trainerId]);
 
-  // Function to handle user name click
   const handleUserClick = (user) => {
-    console.log("user  i:",user);
-    
-    setSelectedUser(user);
-    setShowModal(true); // Show performance chart modal when a user is clicked
-  };
+    console.log("user  i:", user);
 
-  
+    setSelectedUser(user);
+    setShowModal(true);
+  };
 
   return (
     <>
-    <TrainerHeader/>
-    <div className="member-perform-container" style={{ display: 'flex' }}>
-      <div className="user-list" style={{ width: '50%', padding: '20px' }}>
-        <h2>User Performance</h2>
-        <ul>
-          {fetchedAssignedTrainerUser.map((user) => (
-            <li
-              key={user.id}
-              style={{ cursor: 'pointer', marginBottom: '10px' }}
-              onClick={() => handleUserClick(user)}
-            >
-              {user.username} - <span style={{color:"goldenrod",fontWeight:"600"}}>Goal </span>: {user.purpose}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Right side - Performance chart modal */}
-      {showModal && selectedUser && (
-        <div className="performance-modal-container" style={{ width: '50%', padding: '20px' }}>
-          <PerformanceModal
-            user={selectedUser}
-            progressData={userProgress}
-            onClose={() => setShowModal(false)} // Hide the modal
-          />
+      <TrainerHeader />
+      <div className="member-perform-container">
+        <div className="user-list">
+          <h2>User Performance</h2>
+          <ul>
+            {fetchedAssignedTrainerUser.map((user) => (
+              <li
+                key={user._id || user.id}
+                onClick={() => handleUserClick(user)}
+              >
+                {user.username} -{" "}
+                <span style={{ color: "goldenrod", fontWeight: "600" }}>
+                  Goal{" "}
+                </span>
+                : {user.purpose}
+              </li>
+            ))}
+          </ul>
         </div>
-      )}
-    </div>
+
+        {/* Right side - Performance chart modal */}
+        {showModal && selectedUser && (
+          <div className="performance-modal-container">
+            <PerformanceModal
+              user={selectedUser}
+              progressData={userProgress}
+              onClose={() => setShowModal(false)}
+            />
+          </div>
+        )}
+      </div>
     </>
   );
 };

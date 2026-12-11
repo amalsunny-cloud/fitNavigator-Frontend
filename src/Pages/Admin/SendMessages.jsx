@@ -3,9 +3,8 @@ import axios from "axios";
 import { Send, Search, X, Check } from "lucide-react";
 import "../../Styles/SendMessages.css";
 import AdminHeader from "../../Components/Admin/AdminHeader";
-import moment from 'moment';
-import toast, { Toaster } from 'react-hot-toast';
-
+import moment from "moment";
+import toast, { Toaster } from "react-hot-toast";
 
 const SendMessages = () => {
   const [activeTab, setActiveTab] = useState("all");
@@ -21,13 +20,11 @@ const SendMessages = () => {
     recipients: "all",
   });
 
-  // Check if form has any content
   const hasContent =
     messageForm.subject.trim() !== "" ||
     messageForm.message.trim() !== "" ||
     messageForm.recipients !== "all";
 
-  // Fetch messages with debounced search
   useEffect(() => {
     const debounceTimer = setTimeout(() => {
       fetchMessages();
@@ -58,7 +55,6 @@ const SendMessages = () => {
       setLoading(true);
       setError(null);
 
-      // Validate recipient selection
       if (!messageForm.recipients) {
         setError("Please select a recipient group");
         alert("Please select a recipient group");
@@ -66,30 +62,29 @@ const SendMessages = () => {
       }
 
       console.log("Before response");
-      const response = await axios.post(`${import.meta.env.VITE_API_URL}/messages`, {
-        subject: messageForm.subject,
-        message: messageForm.message,
-        recipients: messageForm.recipients,
-      });
+      const response = await axios.post(
+        `${import.meta.env.VITE_API_URL}/messages`,
+        {
+          subject: messageForm.subject,
+          message: messageForm.message,
+          recipients: messageForm.recipients,
+        }
+      );
 
       console.log(response);
 
-      // Refresh the message list
       await fetchMessages();
 
-      // Reset form
       setMessageForm({
         subject: "",
         message: "",
         recipients: "all",
       });
-      
-      // toast.success(`Message sent successfully `);
+
       toast.success(`Message sent successfully to ${messageForm.recipients}!`);
     } catch (error) {
       console.error("Error sending message:", error);
 
-      // setError("Failed to send message");
       toast.error(`Failed to send message to ${recipients}`);
     } finally {
       setLoading(false);
@@ -106,14 +101,13 @@ const SendMessages = () => {
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
-    setSearchTerm(""); // Clear search when changing tabs
+    setSearchTerm("");
   };
 
   return (
     <>
       <AdminHeader />
       <div className="member-management-container">
-        {/* <div className="message-management-card"> */}
         <div className="glassmorphic-card-member-management">
           <h2 className="card-title-send">Send Messages</h2>
 
@@ -137,7 +131,6 @@ const SendMessages = () => {
                   setMessageForm({ ...messageForm, subject: e.target.value })
                 }
                 required
-                // className="w-full"
                 disabled={loading}
               />
               <textarea
@@ -147,7 +140,6 @@ const SendMessages = () => {
                   setMessageForm({ ...messageForm, message: e.target.value })
                 }
                 required
-                // className="w-full min-h-[400px] p-2"
                 disabled={loading}
               />
               <div className="form-buttons">
@@ -173,7 +165,7 @@ const SendMessages = () => {
                   disabled={loading}
                 >
                   <Send size={16} />
-                  {loading ? "Sending..." : "Send Message"}
+                  <span>{loading ? "Sending..." : "Send Message"}</span>
                 </button>
                 {hasContent && (
                   <button
@@ -182,7 +174,7 @@ const SendMessages = () => {
                     onClick={handleClear}
                     disabled={loading}
                   >
-                    <X size={16} /> Clear
+                    <X size={16} /> <span>Clear</span>
                   </button>
                 )}
               </div>
@@ -193,15 +185,17 @@ const SendMessages = () => {
         </div>
 
         <div className="glassmorphic-card-member-management">
-          <div style={{ margin: "40px auto" }}>
+          <div className="message-history-wrapper">
             <div className="tabsss">
               <button
+                type="button"
                 className={`tab-button ${activeTab === "all" ? "active" : ""}`}
                 onClick={() => handleTabChange("all")}
               >
                 All Messages
               </button>
               <button
+                type="button"
                 className={`tab-button ${
                   activeTab === "users" ? "active" : ""
                 }`}
@@ -210,6 +204,7 @@ const SendMessages = () => {
                 User Messages
               </button>
               <button
+                type="button"
                 className={`tab-button ${
                   activeTab === "trainers" ? "active" : ""
                 }`}
@@ -219,46 +214,52 @@ const SendMessages = () => {
               </button>
             </div>
 
-            <table className="members-table my-4">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Subject</th>
-                  <th>Message</th>
-                  <th>Sent To</th>
-                </tr>
-              </thead>
-              <tbody>
-              {console.log("messageHistory:",messageHistory)}
+            <div className="table-responsive-send">
+              <table className="members-table my-4">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Subject</th>
+                    <th>Message</th>
+                    <th>Sent To</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {console.log("messageHistory:", messageHistory)}
 
-                {loading ? (
-                  <tr>
-                    <td colSpan="4" className="text-center py-4">
-                      Loading...
-                    </td>
-                  </tr>
-                ) : messageHistory.length === 0 ? (
-                  <tr>
-                    <td colSpan="4" className="text-center py-4" style={{color:"red"}}>
-                      No messages found
-                    </td>
-                  </tr>
-                ) : (
-                  messageHistory.map((msg) => (
-                    <tr key={msg._id}>
-                      <td>{moment(msg.date).format('DD-MM-YYYY')}</td>
-                      <td>{msg.subject}</td>
-                      <td>
-                        {msg.message.length > 50
-                          ? `${msg.message.substring(0, 50)}...`
-                          : msg.message}
+                  {loading ? (
+                    <tr>
+                      <td colSpan="4" className="text-center py-4">
+                        Loading...
                       </td>
-                      <td>{msg.sentTo}</td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : messageHistory.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan="4"
+                        className="text-center py-4"
+                        style={{ color: "red" }}
+                      >
+                        No messages found
+                      </td>
+                    </tr>
+                  ) : (
+                    messageHistory.map((msg) => (
+                      <tr key={msg._id}>
+                        <td>{moment(msg.date).format("DD-MM-YYYY")}</td>
+                        <td>{msg.subject}</td>
+                        <td>
+                          {msg.message.length > 50
+                            ? `${msg.message.substring(0, 50)}...`
+                            : msg.message}
+                        </td>
+                        <td>{msg.sentTo}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -270,7 +271,7 @@ const SendMessages = () => {
           style: {
             background: "#363636",
             color: "#fff",
-            zIndex:7
+            zIndex: 7,
           },
           success: {
             iconTheme: {

@@ -50,11 +50,10 @@ const TrackPendingPayments = () => {
 
   const fetchFullDetails = async () => {
     try {
-      // console.log("Inside the fetchFullDetails function");
       const response = await axios.get(
         `${import.meta.env.VITE_API_URL}/admin-fetchFullDetails`
       );
-      
+
       const transformedData = transformUserData(response.data);
       setFullDetails(transformedData);
     } catch (error) {
@@ -69,11 +68,9 @@ const TrackPendingPayments = () => {
 
   const fetchUsers = async () => {
     try {
-      // console.log("inside the fetchUsers frontend function");
       const response = await axios.get(
         `${import.meta.env.VITE_API_URL}/admin-fetchusers`
       );
-      // console.log("response after fetching:",response.data);
       setFetchedUsers(response.data);
     } catch (error) {
       console.error("Error at frontend fetchUsers function");
@@ -84,8 +81,6 @@ const TrackPendingPayments = () => {
   useEffect(() => {
     fetchUsers();
   }, []);
-
-  // Calculate summary statistics
 
   console.log("fullDetails 90:", fullDetails);
   console.log("noPlanUser 90:", noPlanUser);
@@ -105,7 +100,6 @@ const TrackPendingPayments = () => {
   const expiredPlanUsers = fullDetails.filter((user) => user.daysPending === 0);
   console.log("expiredPlanUsers is:,", expiredPlanUsers);
 
-  // Data for pie chart
   const planDistribution = fullDetails.reduce((acc, payment) => {
     acc[payment.plan] = (acc[payment.plan] || 0) + 1;
     return acc;
@@ -116,7 +110,6 @@ const TrackPendingPayments = () => {
     value,
   }));
 
-  // Colors for pie chart
   const COLORS = ["#059669", "#047857", "#065f46", "#064e3b"];
 
   const formattedDate = moment(fullDetails.dueDate).format("DD-MM-YYYY");
@@ -145,15 +138,10 @@ const TrackPendingPayments = () => {
     fetchNoPlanUsers();
   }, []);
 
-  // const fetchExpiredPlanUsers = async()=>{
-
-  // }
-
   const handleReminder = async (_id) => {
     try {
       console.log("inside frontend handleReminder");
       console.log("userId handleReminder:", _id || userId);
-      // const userId = _id;
       const userId = _id ? _id : userId;
       const response = await axios.post(
         `${import.meta.env.VITE_API_URL}/send-reminder-payment/${userId}`
@@ -163,14 +151,12 @@ const TrackPendingPayments = () => {
       const username = response.data.PaymentReminders.userId.username;
       console.log(`Payment reminder sent to user ${username}`);
 
-      // setSuccessMessage(`Payment reminder sent to user ${PaymentReminder.userId.username}`);
       toast.success(`Remainder sent to ${username}`);
     } catch (error) {
       console.error("Error at frontend handleReminder");
     }
   };
 
-  
   useEffect(() => {
     const calculatePlanCounts = () => {
       console.log("Inside the calculatePlanCounts function");
@@ -186,7 +172,7 @@ const TrackPendingPayments = () => {
     };
 
     calculatePlanCounts();
-  }, [fullDetails]); 
+  }, [fullDetails]);
 
   const unameOfNoPlan = noPlanUser.map((entry) => entry.username);
   console.log("unameOfNoPlan:", unameOfNoPlan);
@@ -204,7 +190,9 @@ const TrackPendingPayments = () => {
             <div className="stat-card gradient-purple">
               <DollarSign size={24} className="stat-icon" />
               <h3 className="stat-title">Total Pending</h3>
-              <p className="stat-value-totalpending" style={{color:"black"}}>{totalPending}</p>
+              <p className="stat-value-totalpending" style={{ color: "black" }}>
+                {totalPending}
+              </p>
             </div>
 
             <div className="stat-card gradient-blue">
@@ -224,8 +212,8 @@ const TrackPendingPayments = () => {
               </svg>
               <h3 className="stat-title">Pending Users</h3>
               <div className="user-list-scroll">
-                {unameOfNoPlan.map((name) => (
-                  <div key={name} className="user-chip">
+                {unameOfNoPlan.map((name, index) => (
+                  <div key={`${name}-${index}`} className="user-chip">
                     {name}
                   </div>
                 ))}
@@ -246,7 +234,12 @@ const TrackPendingPayments = () => {
                 <circle cx="12" cy="12" r="4" />
               </svg>
               <h3 className="stat-title">Total Purchased</h3>
-              <p className="stat-value-total-purchased" style={{fontSize:"24px"}}>{totalPurchased}</p>
+              <p
+                className="stat-value-total-purchased"
+                style={{ fontSize: "24px" }}
+              >
+                {totalPurchased}
+              </p>
             </div>
 
             <div className="stat-card gradient-orange">
@@ -281,7 +274,6 @@ const TrackPendingPayments = () => {
 
           {/* Search Bar */}
           <div className="search-bar-track-pending-futuristic-input">
-            {/* <Search size={20} className="search-icon" /> */}
             <input
               type="text"
               placeholder="Search users..."
@@ -333,7 +325,6 @@ const TrackPendingPayments = () => {
                       <Tooltip
                         contentStyle={{
                           background: "#FFFFFF",
-                          // background: '#1F2937',
                           border: "1px solid #374151",
                           borderRadius: "8px",
                           boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
@@ -349,9 +340,10 @@ const TrackPendingPayments = () => {
                   ) : (
                     <div className="data-empty-state">
                       <div className="empty-state-icon">📊</div>
-                      <p className="empty-state-text" style={{color:"red",
-                        fontSize:"24px"
-                      }}>
+                      <p
+                        className="empty-state-text"
+                        style={{ color: "red", fontSize: "20px" }}
+                      >
                         No subscription data available
                       </p>
                     </div>
@@ -364,58 +356,58 @@ const TrackPendingPayments = () => {
             <div className="chart-card glassmorphic-card">
               <h3 className="chart-title">Plan Segmentation</h3>
               <div className="chart">
-                {pieData && pieData.length > 0?(
-                <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie
-                      data={pieData}
-                      innerRadius={70}
-                      outerRadius={100}
-                      paddingAngle={3}
-                      dataKey="value"
-                      animationDuration={600}
-                    >
-                      {pieData.map((entry, index) => (
-                        <Cell
-                          key={`cell-${index}`}
-                          fill={COLORS[index % COLORS.length]}
-                          stroke="#1F2937"
-                          strokeWidth={2}
-                        />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      contentStyle={{
-                        background: "#FFFFFF",
-                        // background: '#1F2937',
-
-                        border: "1px solid #374151",
-                        borderRadius: "8px",
-                        boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-                      }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-                ):(
-                  <div style={{
-                    display:"flex",
-                    justifyContent:"center",
-                    alignItems:"center",
-                    minHeight:"230px"
-                  }}>
-                  <p style={{color:"red",fontSize:"24px"}}>No data available</p>
+                {pieData && pieData.length > 0 ? (
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={pieData}
+                        innerRadius={70}
+                        outerRadius={100}
+                        paddingAngle={3}
+                        dataKey="value"
+                        animationDuration={600}
+                      >
+                        {pieData.map((entry, index) => (
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={COLORS[index % COLORS.length]}
+                            stroke="#1F2937"
+                            strokeWidth={2}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{
+                          background: "#FFFFFF",
+                          border: "1px solid #374151",
+                          borderRadius: "8px",
+                          boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      minHeight: "230px",
+                    }}
+                  >
+                    <p style={{ color: "red", fontSize: "20px" }}>
+                      No data available
+                    </p>
                   </div>
-                )
-              }
+                )}
               </div>
             </div>
           </div>
 
           {/* User Tables */}
           <div className="tables-container">
-            {/* <div className="table-section"> */}
-            <div className="glassmorphic-card" style={{marginTop:"50px"}}>
-              <h5 className="table-title" style={{marginBottom:"30px"}}>Unsubscribed Users</h5>
+            <div className="glassmorphic-card table-card-track">
+              <h5 className="table-title">Unsubscribed Users</h5>
               <div className="table-wrapper">
                 <table className="modern-table">
                   <thead>
@@ -428,17 +420,18 @@ const TrackPendingPayments = () => {
                   </thead>
                   <tbody>
                     {noPlanUser.map((user, index) => (
-                      <tr key={user._id}>
+                      <tr key={user._id || index}>
                         <td>{index + 1}</td>
                         <td>
                           <div className="user-info">
                             <span className="user-avatar">👤</span>
-                            {user.username}
+                            <span>{user.username}</span>
                           </div>
                         </td>
                         <td>{user.email}</td>
                         <td>
                           <button
+                            type="button"
                             className="reminder-button-hover-scale"
                             onClick={() => handleReminder(user._id)}
                           >
@@ -454,8 +447,8 @@ const TrackPendingPayments = () => {
               </div>
             </div>
 
-            <div className="glassmorphic-card" style={{marginTop:"50px"}}>
-              <h5 className="table-title" style={{marginBottom:"30px"}}>Expired Plan Users</h5>
+            <div className="glassmorphic-card table-card-track">
+              <h5 className="table-title">Expired Plan Users</h5>
               <div className="table-wrapper">
                 <table className="modern-table">
                   <thead>
@@ -463,23 +456,23 @@ const TrackPendingPayments = () => {
                       <th>No</th>
                       <th>User</th>
                       <th>User Id</th>
-                      {/* <th>Email</th> */}
                       <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {expiredPlanUsers.map((user, index) => (
-                      <tr key={user._id}>
+                      <tr key={user.id || user._id || index}>
                         <td>{index + 1}</td>
                         <td>
                           <div className="user-info">
                             <span className="user-avatar">👤</span>
-                            {user.userName}
+                            <span>{user.userName}</span>
                           </div>
                         </td>
                         <td>{user.userId}</td>
                         <td>
                           <button
+                            type="button"
                             className="reminder-button-hover-scale"
                             onClick={() => handleReminder(user.userId)}
                           >
@@ -495,9 +488,8 @@ const TrackPendingPayments = () => {
               </div>
             </div>
 
-            {/* <div className="table-section"> */}
-            <div className="glassmorphic-card" style={{marginTop:"50px",marginBottom:"50px"}}>
-              <h5 className="table-title" style={{marginBottom:"30px"}}>Active Subscriptions</h5>
+            <div className="glassmorphic-card table-card-track table-card-track-last">
+              <h5 className="table-title">Active Subscriptions</h5>
               <div className="table-wrapper">
                 <table className="modern-table">
                   <thead>
@@ -511,12 +503,12 @@ const TrackPendingPayments = () => {
                   </thead>
                   <tbody>
                     {filteredPayments.map((payment, index) => (
-                      <tr key={payment.id}>
+                      <tr key={payment.id || index}>
                         <td>{index + 1}</td>
                         <td>
                           <div className="user-info">
                             <span className="user-avatar">👤</span>
-                            {payment.userName}
+                            <span>{payment.userName}</span>
                           </div>
                         </td>
                         <td>

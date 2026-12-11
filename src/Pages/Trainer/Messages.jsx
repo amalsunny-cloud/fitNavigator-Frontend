@@ -8,15 +8,12 @@ import { Search } from "lucide-react";
 import moment from "moment";
 import { MessageContext } from "../../Context/MessageContext";
 
-import toast, { Toaster } from 'react-hot-toast';
-
+import toast, { Toaster } from "react-hot-toast";
 
 const Messages = () => {
   const { userName } = useContext(UserContext);
   const { setSelectedMessageId } = useContext(MessageContext);
   console.log("setSelectedMessageId:", setSelectedMessageId);
-
-
 
   const { messagesUpdated } = useContext(MessageContext);
   console.log("messagesUpdated:", messagesUpdated);
@@ -31,8 +28,6 @@ const Messages = () => {
   const [fetchedUsers, setFetchedUsers] = useState([]);
   const [userToTrainerMessagesMessages, setUserToTrainerMessagesMessages] =
     useState([]);
-
-
 
   const trainerId = sessionStorage.getItem("trainerId");
   console.log("trainerId is:", trainerId);
@@ -55,31 +50,29 @@ const Messages = () => {
     } catch (error) {
       console.error("Error at frontend fetchAssignedUsers");
       toast.error("Failed to load assigned users");
-
     }
   };
 
-  // Fetch received messages from admin
   useEffect(() => {
     fetchAssignedUsers();
     fetchReceivedMessages();
-    fetchSentMessages(); // Fetch sent messages initially
+    fetchSentMessages();
     fetchUserToTrainerMessages();
   }, []);
-
-
 
   const fetchReceivedMessages = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/messages`);
+      const response = await axios.get(
+        `${import.meta.env.VITE_API_URL}/messages`
+      );
       const trainerMessages = response.data.data.messages.filter(
         (msg) => msg.sentTo === "Trainers" || msg.sentTo === "All Members"
       );
       setMessagesReceived(trainerMessages);
     } catch (error) {
       console.error("Error fetching messages:", error);
-      toast.error("Failed to load messages")
+      toast.error("Failed to load messages");
     } finally {
       setLoading(false);
     }
@@ -90,7 +83,7 @@ const Messages = () => {
   const fetchUserToTrainerMessages = async () => {
     try {
       console.log("inside the fetchUserToTrainerMessages");
-      
+
       const response = await axios.get(
         `${import.meta.env.VITE_API_URL}/fetchUserToTrainerMessages/${trainerId}`
       );
@@ -101,31 +94,27 @@ const Messages = () => {
     } catch (error) {
       console.error("Error at frontend fetchUserToTrainerMessages");
       toast.error("Failed to load user messages");
-
     }
   };
-
 
   const fetchSentMessages = async () => {
     try {
       console.log("Inside the fetch Sent messages 124");
-      
+
       setLoading(true);
       const response = await axios.get(
-          `${import.meta.env.VITE_API_URL}/trainerToUsermessages/trainer/${trainerId}`
+        `${import.meta.env.VITE_API_URL}/trainerToUsermessages/trainer/${trainerId}`
       );
 
-      console.log("response.data in 131:",response.data);
-      
-      // Make sure we're accessing the correct data structure
+      console.log("response.data in 131:", response.data);
+
       const messages = response.data.data.messages || [];
-      console.log("Messages in 135:",messages);
-      
+      console.log("Messages in 135:", messages);
+
       setMessagesSent(messages);
     } catch (error) {
       console.error("Error fetching sent messages:", error);
       toast.error("Failed to load sent messages");
-
     } finally {
       setLoading(false);
     }
@@ -139,7 +128,6 @@ const Messages = () => {
 
     try {
       setLoading(true);
-      // Send the message with userId
       const response = await axios.post(
         `${import.meta.env.VITE_API_URL}/trainerToUsermessages`,
         {
@@ -151,21 +139,18 @@ const Messages = () => {
       );
 
       if (response.data.status === "success") {
-        await fetchSentMessages(); // Refresh the sent messages list
+        await fetchSentMessages();
         setNewMessage("");
         setSelectedUser("");
         toast.success("Message sent successfully");
-
       }
     } catch (error) {
       console.error("Error sending message:", error);
       toast.error("Failed to send message");
-
     } finally {
       setLoading(false);
     }
   };
-
 
   const handleDeleteMessage = async (id) => {
     try {
@@ -182,7 +167,6 @@ const Messages = () => {
     } catch (error) {
       console.error("Error deleting message:", error);
       toast.error("Failed to delete message");
-
     } finally {
       setLoading(false);
     }
@@ -200,7 +184,6 @@ const Messages = () => {
       console.log("response is 177:", response.data);
 
       if (response.status === 200) {
-        // Update message list after marking seen
         setUserToTrainerMessagesMessages((prevMessages) =>
           prevMessages.map((msg) =>
             msg._id === messageId
@@ -216,12 +199,11 @@ const Messages = () => {
 
       toast.success("Message approved");
 
-      setSelectedMessageId(messageId); // Store in Context
+      setSelectedMessageId(messageId);
       console.log("Message ID set in Context:", messageId);
     } catch (error) {
       console.error("Error marking message as seen:", error);
       toast.error("Failed to approve message");
-
     }
   };
 
@@ -236,12 +218,14 @@ const Messages = () => {
 
           <div className="tabss">
             <button
+              type="button"
               className={`tab-button ${activeTab === "sent" ? "active" : ""}`}
               onClick={() => setActiveTab("sent")}
             >
               Sent Messages
             </button>
             <button
+              type="button"
               className={`tab-button ${
                 activeTab === "received" ? "active" : ""
               }`}
@@ -282,6 +266,7 @@ const Messages = () => {
                 </div>
 
                 <button
+                  type="button"
                   className="message-send-button"
                   onClick={handleAddMessage}
                   disabled={loading || !newMessage.trim() || !selectedUser}
@@ -290,99 +275,103 @@ const Messages = () => {
                 </button>
               </div>
 
-              <table className="trainer-messages-table">
-                <thead>
-                  <tr>
-                    <th>Message</th>
-                    <th>To</th>
-                    <th>Date</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {loading ? (
+              <div className="table-responsive-messages">
+                <table className="trainer-messages-table">
+                  <thead>
                     <tr>
-                      <td colSpan="4" className="text-center">
-                        Loading...
-                      </td>
+                      <th>Message</th>
+                      <th>To</th>
+                      <th>Date</th>
+                      <th>Actions</th>
                     </tr>
-                  ) : messagesSent.length === 0 ? (
-                    <tr>
-                      <td colSpan="4" className="text-center">
-                        No messages sent
-                      </td>
-                    </tr>
-                  ) : (
-                    messagesSent.map((msg) => (
-                      <tr key={msg._id}>
-                        <td>{msg.text}</td>
-                        <td>{msg.username}</td>
-                        <td>
-                          <div className="date-display">
-                            <Calendar size={16} />
-                            {/* {moment(msg.date).format("DD-MM-YYYY")} */}
-                            {moment(msg.timestamp).format("DD-MM-YYYY HH:mm")}
-                          </div>
-                        </td>
-                        <td>
-                          <button
-                            className="delete-button"
-                            onClick={() => handleDeleteMessage(msg._id)}
-                            disabled={loading}
-                          >
-                            <Trash2 size={16} />
-                          </button>
+                  </thead>
+                  <tbody>
+                    {loading ? (
+                      <tr>
+                        <td colSpan="4" className="text-center">
+                          Loading...
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                    ) : messagesSent.length === 0 ? (
+                      <tr>
+                        <td colSpan="4" className="text-center">
+                          No messages sent
+                        </td>
+                      </tr>
+                    ) : (
+                      messagesSent.map((msg) => (
+                        <tr key={msg._id}>
+                          <td>{msg.text}</td>
+                          <td>{msg.username}</td>
+                          <td>
+                            <div className="date-display">
+                              <Calendar size={16} />
+                              {moment(msg.timestamp).format("DD-MM-YYYY HH:mm")}
+                            </div>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="delete-button"
+                              onClick={() => handleDeleteMessage(msg._id)}
+                              disabled={loading}
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 
           {activeTab === "received" && (
             <div className="tab-content">
-              <table className="trainer-messages-table">
-                <thead>
-                  <tr>
-                    <th>Message</th>
-                    <th>Subject</th>
-                    <th>From</th>
-                    <th>Date</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {console.log("messages recieved 259:", messagesReceived)}
-                  {loading ? (
+              <div className="table-responsive-messages">
+                <table className="trainer-messages-table">
+                  <thead>
                     <tr>
-                      <td colSpan="4" className="text-center">
-                        Loading...
-                      </td>
+                      <th>Message</th>
+                      <th>Subject</th>
+                      <th>From</th>
+                      <th>Date</th>
                     </tr>
-                  ) : messagesReceived.length === 0 ? (
-                    <tr>
-                      <td colSpan="4" className="text-center">
-                        No messages received
-                      </td>
-                    </tr>
-                  ) : (
-                    messagesReceived.map((msg) => (
-                      <tr key={msg._id}>
-                        <td>{msg.message}</td>
-                        <td>{msg.subject}</td>
-                        <td>Admin</td>
-                        <td>
-                          <div className="date-display">
-                            <Calendar size={16} />
-                            {moment(msg.date).format("DD-MM-YYYY")}
-                          </div>
+                  </thead>
+                  <tbody>
+                    {console.log("messages recieved 259:", messagesReceived)}
+                    {loading ? (
+                      <tr>
+                        <td colSpan="4" className="text-center">
+                          Loading...
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                    ) : messagesReceived.length === 0 ? (
+                      <tr>
+                        <td colSpan="4" className="text-center">
+                          No messages received
+                        </td>
+                      </tr>
+                    ) : (
+                      messagesReceived.map((msg) => (
+                        <tr key={msg._id}>
+                          <td>{msg.message}</td>
+                          <td>{msg.subject}</td>
+                          <td>Admin</td>
+                          <td>
+                            <div className="date-display">
+                              <Calendar size={16} />
+                              {moment(msg.date).format("DD-MM-YYYY")}
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
@@ -393,87 +382,88 @@ const Messages = () => {
         )}
         <div className="user-messages-section">
           <h2>User Messages</h2>
-          <table className="trainer-messages-table">
-            <thead>
-              <tr>
-                <th>Message</th>
-                <th>User</th>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
+          <div className="table-responsive-messages">
+            <table className="trainer-messages-table">
+              <thead>
                 <tr>
-                  <td colSpan="4" className="text-center">
-                    Loading...
-                  </td>
+                  <th>Message</th>
+                  <th>User</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Actions</th>
                 </tr>
-              ) : userToTrainerMessagesMessages.length === 0 ? (
-                <tr>
-                  <td colSpan="4" className="text-center">
-                    No messages sent
-                  </td>
-                </tr>
-              ) : (
-                userToTrainerMessagesMessages.map((msg) => {
-                  // Convert the timestamp
-                  const dateObj = new Date(msg.timestamp);
-                  const formattedDate = `${String(dateObj.getDate()).padStart(
-                    2,
-                    "0"
-                  )}-${String(dateObj.getMonth() + 1).padStart(
-                    2,
-                    "0"
-                  )}-${dateObj.getFullYear()}`;
-                  const formattedTime = `${String(dateObj.getHours()).padStart(
-                    2,
-                    "0"
-                  )}:${String(dateObj.getMinutes()).padStart(2, "0")}`;
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan="5" className="text-center">
+                      Loading...
+                    </td>
+                  </tr>
+                ) : userToTrainerMessagesMessages.length === 0 ? (
+                  <tr>
+                    <td colSpan="5" className="text-center">
+                      No messages sent
+                    </td>
+                  </tr>
+                ) : (
+                  userToTrainerMessagesMessages.map((msg) => {
+                    const dateObj = new Date(msg.timestamp);
+                    const formattedDate = `${String(
+                      dateObj.getDate()
+                    ).padStart(2, "0")}-${String(
+                      dateObj.getMonth() + 1
+                    ).padStart(2, "0")}-${dateObj.getFullYear()}`;
+                    const formattedTime = `${String(
+                      dateObj.getHours()
+                    ).padStart(2, "0")}:${String(
+                      dateObj.getMinutes()
+                    ).padStart(2, "0")}`;
 
-                  return (
-                    <tr key={msg._id}>
-                      <td>{msg.text}</td>
-                      <td>{msg.user?.username || "Unknown User"}</td>
-                      <td>{formattedDate}</td>
-                      <td>{formattedTime}</td>
-                      <td>
-                        {msg.status === "approved" ? (
-                          <div className="approval-status">
-                            <span
-                              style={{
-                                color: "#4CAF50",
-                                fontWeight: "bold",
-                                display: "block",
-                              }}
+                    return (
+                      <tr key={msg._id}>
+                        <td>{msg.text}</td>
+                        <td>{msg.user?.username || "Unknown User"}</td>
+                        <td>{formattedDate}</td>
+                        <td>{formattedTime}</td>
+                        <td>
+                          {msg.status === "approved" ? (
+                            <div className="approval-status">
+                              <span
+                                style={{
+                                  color: "#4CAF50",
+                                  fontWeight: "bold",
+                                  display: "block",
+                                }}
+                              >
+                                Approved
+                              </span>
+                              <span
+                                style={{
+                                  fontSize: "0.8em",
+                                  color: "#cbd5e1",
+                                }}
+                              >
+                                {moment(msg.approvedAt).format("HH:mm")}
+                              </span>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              className="approve-button"
+                              onClick={() => markAsSeen(msg._id)}
                             >
-                              Approved
-                            </span>
-                            <span
-                              style={{
-                                fontSize: "0.8em",
-                                color: "#666",
-                              }}
-                            >
-                              {moment(msg.approvedAt).format("HH:mm")}
-                            </span>
-                          </div>
-                        ) : (
-                          <button
-                            className="approve-button"
-                            onClick={() => markAsSeen(msg._id)}
-                          >
-                            Approve
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                              Approve
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 

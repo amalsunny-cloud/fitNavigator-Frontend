@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Modal, Button } from "react-bootstrap";
-// import "../../Styles/UserProfile.css";
 import "../../Styles/AdminProfile.css";
 import { useNavigate } from "react-router-dom";
 import { UserContext } from "../../Context/UserContext";
@@ -13,15 +12,14 @@ import axios from "axios";
 const AdminProfile = ({ showModal, handleClose }) => {
   const [adminProfile, setAdminProfile] = useState({
     username: "",
-    profileImage: null, // This will hold the image URL
+    profileImage: null,
   });
 
-  const [profileImage, setProfileImage] = useState(null); // Raw file for upload
-  const [previewImage, setPreviewImage] = useState(null); // Base64 string for preview
+  const [profileImage, setProfileImage] = useState(null);
+  const [previewImage, setPreviewImage] = useState(null);
   const navigate = useNavigate();
   const adminId = sessionStorage.getItem("adminId");
 
-  // Fetch trainer profile on initial load
   useEffect(() => {
     const fetchAdminProfile = async () => {
       try {
@@ -49,69 +47,54 @@ const AdminProfile = ({ showModal, handleClose }) => {
     }
   }, [adminId]);
 
-  // Handle image change for preview
   const handleImageChange = (event) => {
     const file = event.target.files[0];
     if (file) {
-      setProfileImage(file); // Store the raw file for upload
+      setProfileImage(file);
       const reader = new FileReader();
-      reader.onload = () => setPreviewImage(reader.result); // Set preview image as base64
+      reader.onload = () => setPreviewImage(reader.result);
       reader.readAsDataURL(file);
     }
   };
 
-  // Save image to the server
   const handleSaveImage = async () => {
     try {
       if (!profileImage) {
-        // alert("Please upload an image first");
         toast.error("Please upload an image first");
         return;
       }
 
-      // Create FormData object
       const formData = new FormData();
       formData.append("profileImage", profileImage);
 
-      // Send FormData to the server
       const response = await axios.put(
         `${import.meta.env.VITE_API_URL}/admin/${adminId}/profile-image`,
         formData
       );
-      // const response = await axios.put(
-      //   `${import.meta.env.VITE_API_URL}/admin/${adminId}/profile-image`,
-      //   formData,
-      //   {
-      //     headers: { "Content-Type": "multipart/form-data" },
-      //   }
-      // );
 
-      // alert(response.data.message); 
-      toast.success(response.data.message)
+      toast.success(response.data.message);
       setAdminProfile((prev) => ({
         ...prev,
-        profileImage: response.data.profileImage, // Update with the new image URL
+        profileImage: response.data.profileImage,
       }));
-      setPreviewImage(null); // Clear the preview
+      setPreviewImage(null);
     } catch (error) {
       console.error(
         "Error updating profile image:",
         error.response?.data || error.message
       );
-      // alert("Failed to update profile image");
-      toast.error("Failed to update profile image")
+      toast.error("Failed to update profile image");
     }
   };
 
   const handleLogout = () => {
     sessionStorage.clear();
-    toast.success("Logout successful")
+    toast.success("Logout successful");
 
-    setTimeout(() => {     
+    setTimeout(() => {
       navigate("/login");
     }, 1000);
   };
-  
 
   return (
     <>
@@ -121,11 +104,12 @@ const AdminProfile = ({ showModal, handleClose }) => {
         className="right-side-modal-admin"
         backdrop="static"
         dialogClassName="right-modal-dialog-admin"
+        centered
       >
         <Modal.Header closeButton>
-          <Modal.Title>Admin Profile</Modal.Title>
+          <Modal.Title className="fw-bold fs-5 m-0">Admin Profile</Modal.Title>
         </Modal.Header>
-        <Modal.Body>
+        <Modal.Body className="p-0">
           <div className="admin-profile">
             {/* Profile Picture Section */}
             <div className="profile-picture-container-admin">
@@ -143,7 +127,7 @@ const AdminProfile = ({ showModal, handleClose }) => {
                     className="profile-image-admin"
                   />
                 ) : (
-                  <div className="">Upload</div>
+                  <div className="placeholder-image">Upload</div>
                 )}
               </div>
 
@@ -156,27 +140,34 @@ const AdminProfile = ({ showModal, handleClose }) => {
                   onChange={handleImageChange}
                   className="hidden-file-input"
                 />
-                <label htmlFor="file-upload" className="file-upload-btn-admin">
-                  <Upload className="upload-icon" />
-                  Choose File
+                <label
+                  htmlFor="file-upload"
+                  className="file-upload-btn-admin"
+                >
+                  <Upload className="upload-icon upload-icon-admin" />
+                  <span>Choose File</span>
                 </label>
               </div>
             </div>
 
             {/* User Details */}
             {console.log("admin profile:", adminProfile)}
-            <h5>Admin : {adminProfile.username}</h5>
+            <h5 className="admin-profile-name">
+              Admin : {adminProfile.username}
+            </h5>
 
-            <Button variant="success" onClick={handleSaveImage}>
-              Save Image
-            </Button>
-            <Button
-              variant="danger"
-              className="logout-button"
-              onClick={handleLogout}
-            >
-              Logout
-            </Button>
+            <div className="admin-profile-actions">
+              <Button variant="success" onClick={handleSaveImage}>
+                Save Image
+              </Button>
+              <Button
+                variant="danger"
+                className="logout-button"
+                onClick={handleLogout}
+              >
+                Logout
+              </Button>
+            </div>
           </div>
         </Modal.Body>
       </Modal>

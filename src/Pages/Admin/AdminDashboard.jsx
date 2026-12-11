@@ -62,15 +62,14 @@ const AdminDashboard = () => {
   const [showPasswordModal, setShowPasswordModal] = useState(false);
 
   const gradientColors = [
-    { id: "color1", start: "#2c786c", end: "#a6d5c1" }, // Dark green to light green
-    { id: "color2", start: "#4f98ca", end: "#a0c4ff" }, // Dark blue to light blue
-    { id: "color3", start: "#a83279", end: "#ff758c" }, // Dark pink to light pink
-    { id: "color4", start: "#ff9800", end: "#ffcc80" }, // Dark orange to light orange
+    { id: "color1", start: "#2c786c", end: "#a6d5c1" },
+    { id: "color2", start: "#4f98ca", end: "#a0c4ff" },
+    { id: "color3", start: "#a83279", end: "#ff758c" },
+    { id: "color4", start: "#ff9800", end: "#ffcc80" },
   ];
 
   const fetchAllUsers = async () => {
     try {
-      // console.log("inside the fetchUsers frontend function");
       const response = await axios.get(
         `${import.meta.env.VITE_API_URL}/admin-fetch-All-users`
       );
@@ -85,9 +84,9 @@ const AdminDashboard = () => {
       setFetchedUsersNumber();
     }
   };
+
   const fetchAllTrainers = async () => {
     try {
-      // console.log("inside the fetchUsers frontend function");
       const response = await axios.get(
         `${import.meta.env.VITE_API_URL}/admin-fetch-All-trainers`
       );
@@ -145,7 +144,6 @@ const AdminDashboard = () => {
       let Present = 0;
       let Absent = 0;
 
-      // Loop through attendance data
       response.data.forEach((entry) => {
         if (entry.status === "Present") {
           Present += 1;
@@ -183,7 +181,6 @@ const AdminDashboard = () => {
       let Present = 0;
       let Absent = 0;
 
-      // Loop through attendance data
       response.data.forEach((entry) => {
         if (entry.status === "Present") {
           Present += 1;
@@ -223,7 +220,6 @@ const AdminDashboard = () => {
     }
   };
 
-  
   const revenueForChart = async () => {
     try {
       console.log("inside the revenueForChart function");
@@ -233,7 +229,6 @@ const AdminDashboard = () => {
 
       console.log("response in revenueForChart is:", response.data);
 
-      // Process daily data
       const dailyGrouped = response.data.reduce((acc, entry) => {
         const formattedDate = entry.paymentDate.split("T")[0];
         acc[formattedDate] = (acc[formattedDate] || 0) + entry.amount;
@@ -247,7 +242,6 @@ const AdminDashboard = () => {
         }))
         .sort((a, b) => new Date(a.date) - new Date(b.date));
 
-      // Process monthly data
       const monthlyGrouped = response.data.reduce((acc, entry) => {
         const month = moment(entry.paymentDate).format("YYYY-MM");
         acc[month] = (acc[month] || 0) + entry.amount;
@@ -256,7 +250,7 @@ const AdminDashboard = () => {
 
       const formattedMonthlyData = Object.keys(monthlyGrouped)
         .map((month) => ({
-          date: `${month}-01`, // Set to first day of month for proper date parsing
+          date: `${month}-01`,
           amount: monthlyGrouped[month],
         }))
         .sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -305,8 +299,6 @@ const AdminDashboard = () => {
     { month: "Jul", value: 9000 },
   ];
 
-  
-
   const stats = [
     {
       title: "Total Members",
@@ -334,100 +326,35 @@ const AdminDashboard = () => {
     },
   ];
 
-  const sidebarStyle = {
-    position: "fixed",
-    top: "0",
-    left: isMenuOpen ? "0" : "-400px",
-    width: "350px",
-    height: "100%",
-    background: "linear-gradient(to right,rgb(87, 101, 107),rgb(35, 52, 70))",
-    boxShadow: "2px 0 5px rgba(0, 0, 0, 0.1)",
-    transition: "left 0.3s ease",
-    zIndex: "1000",
-    padding: "20px",
-  };
-
-  const overlayStyle = {
-    position: "fixed",
-    top: "0",
-    left: "0",
-    width: "100%",
-    height: "100%",
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    zIndex: "999",
-    display: isMenuOpen ? "block" : "none",
-  };
-
-  const hamburgerStyle = {
-    position: "fixed",
-    top: "10px",
-    left: "10px",
-    width: "30px",
-    height: "30px",
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "space-around",
-    cursor: "pointer",
-    zIndex: "1001",
-  };
-
-  const barStyle = {
-    width: "100%",
-    height: "4px",
-    margin: "3px",
-    marginTop: "3px",
-    backgroundColor: "#fff",
-  };
-
-  const cardStyle = {
-    background: "linear-gradient(to right, #eeeeee,rgb(187, 198, 209))",
-    border: "1px solid rgb(187, 238, 199)",
-    borderRadius: "8px",
-    padding: "20px",
-    margin: "30px 10px 10px 10px",
-    boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-    textAlign: "center",
-    textDecoration: "none",
-  };
-
-  const buttonStyle = {
-    position: "absolute",
-    top: "10px",
-    right: "10px",
-    padding: "10px 20px",
-    backgroundColor: "#394a51",
-    color: "#fff",
-    border: "none",
-    borderRadius: "5px",
-    cursor: "pointer",
-    margin: "0px 0px 20px 0px",
-    width: "100px",
-  };
-
   const linkStyle = {
     textDecoration: "none",
     color: "#155724",
     fontWeight: "bold",
-    fontSize: "18px",
+    fontSize: "1rem",
     display: "flex",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "flex-start",
     gap: "10px",
   };
 
   return (
     <>
-      
-
       <div
         className="hamburger-menu"
         onClick={() => setIsMenuOpen(!isMenuOpen)}
+        role="button"
+        tabIndex={0}
+        aria-label="Toggle navigation menu"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            setIsMenuOpen(!isMenuOpen);
+          }
+        }}
       >
         <div className="menu-bar"></div>
         <div className="menu-bar"></div>
         <div className="menu-bar"></div>
       </div>
-
 
       <div
         className={`sidebar-overlay ${isMenuOpen ? "active" : ""}`}
@@ -435,63 +362,78 @@ const AdminDashboard = () => {
       ></div>
 
       {/* Sidebar */}
-
-      <div
-        className={`glassmorphic-sidebar ${isMenuOpen ? "open" : ""}`}
-        style={sidebarStyle}
-      >
+      <div className={`glassmorphic-sidebar ${isMenuOpen ? "open" : ""}`}>
         <button
+          type="button"
           className="admin-profile-button hover-scale"
-          onClick={handleShowModal}
+          onClick={() => {
+            setIsMenuOpen(false);
+            handleShowModal();
+          }}
         >
           <User size={18} />
-          Admin Profile
+          <span>Admin Profile</span>
         </button>
-
-
 
         <div className="navigation-links">
           <Link
             to="/trackpendingpayment"
             style={linkStyle}
             className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
           >
             <BarChart2 size={20} />
-            Payment Analytics
+            <span>Payment Analytics</span>
           </Link>
-          <Link to="/sendmessages" style={linkStyle} className="hover-scale">
+          <Link
+            to="/sendmessages"
+            style={linkStyle}
+            className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
+          >
             <Send size={20} />
-            Communications
+            <span>Communications</span>
           </Link>
           <Link
             to="/manageattendance"
             style={linkStyle}
             className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
           >
             <Activity size={20} />
-            Attendance
+            <span>Attendance</span>
           </Link>
-          <Link to="/admin/members" style={linkStyle} className="hover-scale">
+          <Link
+            to="/admin/members"
+            style={linkStyle}
+            className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
+          >
             <Users size={20} />
-            Member Hub
+            <span>Member Hub</span>
           </Link>
           <Link
             to="/payment-management"
             style={linkStyle}
             className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
           >
             <DollarSign size={20} />
-            Billing Center
+            <span>Billing Center</span>
           </Link>
 
-
           <Link
-            onClick={() => setShowPasswordModal(true)}
+            to="#"
+            onClick={(e) => {
+              e.preventDefault();
+              setIsMenuOpen(false);
+              setShowPasswordModal(true);
+            }}
             style={linkStyle}
             className="hover-scale"
           >
             <Lock size={20} />
-            Change Password
+            <span>Change Password</span>
           </Link>
         </div>
       </div>
@@ -506,11 +448,7 @@ const AdminDashboard = () => {
         <p className="dashboard-subtitle">Welcome back, {admin.username} 👋</p>
       </div>
 
-      {/* <div className="dashboard"> */}
       <div className="admin-dashboard-container">
-        {/* Header */}
-        
-
         {/* Stats Cards */}
         <div className="metrics-grid-admin">
           {stats.map((stat, index) => (
@@ -528,19 +466,16 @@ const AdminDashboard = () => {
 
         {/* Charts Grid */}
         <div className="analytics-grid">
-          {/* User Attendance */}
           {console.log("attendanceDataForChart 587:", attendanceDataForChart)}
 
           <MemberAttendanceDashboard
             attendanceDataForChart={attendanceDataForChart}
           />
 
-          {/* Trainer Attendance */}
           <TrainerEngagement
             TrainerAttendanceDataForChart={TrainerAttendanceDataForChart}
           />
 
-          {/* Revenue Charts */}
           <RevenueAnalytics
             amountChart={amountChart}
             monthlyChart={monthlyChart}

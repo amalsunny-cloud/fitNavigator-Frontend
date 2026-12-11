@@ -12,11 +12,11 @@ const TrainerProfile = ({ showModal, handleClose }) => {
   const [trainerProfile, setTrainerProfile] = useState({
     username: "",
     specialization: "",
-    profileImage: null, // This will hold the image URL
+    profileImage: null,
   });
 
-  const [profileImage, setProfileImage] = useState(null); 
-  const [previewImage, setPreviewImage] = useState(null); 
+  const [profileImage, setProfileImage] = useState(null);
+  const [previewImage, setPreviewImage] = useState(null);
   const navigate = useNavigate();
   const trainerId = sessionStorage.getItem("trainerId");
 
@@ -53,14 +53,12 @@ const TrainerProfile = ({ showModal, handleClose }) => {
   const handleImageChange = (event) => {
     const file = event.target.files[0];
     if (file) {
-      setProfileImage(file); // Store the raw file for upload
+      setProfileImage(file);
       const reader = new FileReader();
-      reader.onload = () => setPreviewImage(reader.result); // Set preview image as base64
+      reader.onload = () => setPreviewImage(reader.result);
       reader.readAsDataURL(file);
     }
   };
-
-
 
   const handleSaveImage = async () => {
     try {
@@ -69,11 +67,9 @@ const TrainerProfile = ({ showModal, handleClose }) => {
         return;
       }
 
-      // Create FormData object
       const formData = new FormData();
       formData.append("profileImage", profileImage);
 
-      // Send FormData to the server
       const response = await axios.put(
         `${import.meta.env.VITE_API_URL}/trainer/${trainerId}/profile-image`,
         formData,
@@ -82,13 +78,12 @@ const TrainerProfile = ({ showModal, handleClose }) => {
         }
       );
 
-
       toast.success(response.data.message);
       setTrainerProfile((prev) => ({
         ...prev,
-        profileImage: response.data.profileImage, // Update with the new image URL
+        profileImage: response.data.profileImage,
       }));
-      setPreviewImage(null); // Clear the preview
+      setPreviewImage(null);
     } catch (error) {
       console.error(
         "Error updating profile image:",
@@ -97,7 +92,6 @@ const TrainerProfile = ({ showModal, handleClose }) => {
       toast.error("Failed to update profile image");
     }
   };
-
 
   const handleLogout = () => {
     sessionStorage.clear();
@@ -116,11 +110,12 @@ const TrainerProfile = ({ showModal, handleClose }) => {
         className="right-side-modal-trainer"
         backdrop="static"
         dialogClassName="right-modal-dialog-trainer"
+        centered
       >
         <Modal.Header closeButton className="close-modal">
-          <Modal.Title>Trainer Profile</Modal.Title>
+          <Modal.Title className="fw-bold fs-5 m-0">Trainer Profile</Modal.Title>
         </Modal.Header>
-        <Modal.Body>
+        <Modal.Body className="p-0">
           <div className="trainer-profile">
             {/* Profile Picture Section */}
             <div className="profile-picture-container-trainer">
@@ -138,7 +133,7 @@ const TrainerProfile = ({ showModal, handleClose }) => {
                     className="profile-image-trainer"
                   />
                 ) : (
-                  <div className="">Upload</div>
+                  <div className="placeholder-image">Upload</div>
                 )}
               </div>
 
@@ -156,21 +151,31 @@ const TrainerProfile = ({ showModal, handleClose }) => {
                   className="file-upload-btn-trainer"
                 >
                   <Upload className="upload-icon" />
-                  Choose File
+                  <span>Choose File</span>
                 </label>
               </div>
             </div>
 
             {/* User Details */}
-            <h5>Trainer : {trainerProfile.username}</h5>
-            <p style={{color:"green",fontWeight:"500"}}>Specialist: {trainerProfile.specialization}</p>
+            <h5 className="trainer-profile-name">
+              Trainer : {trainerProfile.username}
+            </h5>
+            <p className="trainer-profile-specialist">
+              Specialist: {trainerProfile.specialization}
+            </p>
 
-            <Button variant="success" onClick={handleSaveImage}>
-              Save Image
-            </Button>
-            <Button variant="danger" onClick={handleLogout}>
-              Logout
-            </Button>
+            <div className="trainer-profile-actions">
+              <Button variant="success" onClick={handleSaveImage}>
+                Save Image
+              </Button>
+              <Button
+                variant="danger"
+                onClick={handleLogout}
+                className="logout-button"
+              >
+                Logout
+              </Button>
+            </div>
           </div>
         </Modal.Body>
       </Modal>

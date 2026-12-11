@@ -10,25 +10,26 @@ import moment from "moment";
 import toast, { Toaster } from "react-hot-toast";
 
 const ManageAttendance = () => {
-  const { trainerName } = useContext(UserContext); // Assuming trainerName is an array of trainers
+  const { trainerName } = useContext(UserContext);
   const [attendanceRecords, setAttendanceRecords] = useState([]);
   const [selectedDate, setSelectedDate] = useState(
     new Date().toISOString().split("T")[0]
   );
   const [editingRecord, setEditingRecord] = useState(null);
-  const [editStatus, setEditStatus] = useState(""); // Added missing state for edit status
+  const [editStatus, setEditStatus] = useState("");
   const [viewUserAttendances, setViewUserAttendances] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [allTrainersAttendanceRecords, setAllTrainersAttendanceRecords] =
     useState([]);
 
-  // Fetch attendance records
   useEffect(() => {
     const fetchAttendanceRecords = async () => {
       try {
         setLoading(true);
-        const response = await axios.get(`${import.meta.env.VITE_API_URL}/attendance`);
+        const response = await axios.get(
+          `${import.meta.env.VITE_API_URL}/attendance`
+        );
         console.log("Fetched attendance records:", response.data);
 
         setAttendanceRecords(response.data);
@@ -67,7 +68,6 @@ const ManageAttendance = () => {
     fetchAllTrainersAttendanceRecords();
   }, []);
 
-  // Mark attendance
   const markAttendance = async (trainerId, status) => {
     try {
       const existingRecordIndex = attendanceRecords.findIndex(
@@ -77,7 +77,6 @@ const ManageAttendance = () => {
       );
 
       if (existingRecordIndex !== -1) {
-        // Update existing record
         await axios.put(
           `${import.meta.env.VITE_API_URL}/attendance/${attendanceRecords[existingRecordIndex]._id}`,
           { status }
@@ -85,7 +84,6 @@ const ManageAttendance = () => {
 
         toast.success("Attendance updated successfully!");
       } else {
-        // Add new record
         await axios.post(`${import.meta.env.VITE_API_URL}/attendance`, {
           trainerId,
           date: selectedDate,
@@ -96,13 +94,12 @@ const ManageAttendance = () => {
 
       fetchAllTrainersAttendanceRecords();
 
-      // Explicitly fetch updated attendance data
       const response = await axios.get(
         `${import.meta.env.VITE_API_URL}/attendance?date=${selectedDate}`
-      ); // Adjust endpoint as necessary
-      setAttendanceRecords(response.data); // Update state with fresh data
+      );
+      setAttendanceRecords(response.data);
 
-      setError(null); // Clear any errors
+      setError(null);
     } catch (err) {
       setError("Failed to mark attendance");
       toast.error("Failed to mark attendance");
@@ -110,7 +107,6 @@ const ManageAttendance = () => {
     }
   };
 
-  // Update attendance
   const handleEditSave = async () => {
     try {
       console.log(editingRecord);
@@ -142,18 +138,16 @@ const ManageAttendance = () => {
     }
   };
 
-  // Change the view/hide user attendances
   const handleViewUserAttendances = () => {
     setViewUserAttendances((prev) => !prev);
   };
 
-  // Get attendance status for a trainer on selected date
   const getAttendanceStatus = (trainerId) => {
     const record = attendanceRecords.find(
       (record) =>
         (record.trainerId === trainerId ||
-          record.trainerId._id === trainerId) && // Handle both direct and nested trainerId
-        new Date(record.date).toISOString().split("T")[0] === selectedDate // Normalize date comparison
+          record.trainerId._id === trainerId) &&
+        new Date(record.date).toISOString().split("T")[0] === selectedDate
     );
     return record ? record.status : "Not Marked";
   };
@@ -174,7 +168,6 @@ const ManageAttendance = () => {
       <div className="trainer-attendance-container">
         {error && <div className="error-message">{error}</div>}
 
-        {/* <div className="attendance-card"> */}
         <h2 className="card-title">Trainer Attendance Management</h2>
 
         {/* Date Selection Section */}
@@ -189,14 +182,13 @@ const ManageAttendance = () => {
             />
           </div>
           <h6
-            style={{ textAlign: "end", cursor: "pointer", color: "white" }}
+            className="toggle-user-attendance-btn"
             onClick={handleViewUserAttendances}
           >
             {viewUserAttendances
               ? "Hide User Attendances"
               : "View User Attendances"}
           </h6>
-          {/* {viewUserAttendances && <ViewUserAttendances />} */}
 
           {viewUserAttendances && (
             <div
@@ -207,14 +199,15 @@ const ManageAttendance = () => {
                 className="modal-content-manage-attendance"
                 onClick={(e) => e.stopPropagation()}
               >
-                <h3>User Attendance History</h3>
                 <div className="modal-header-manage-attendance">
+                  <h3>User Attendance History</h3>
                   <button
+                    type="button"
                     className="close-button-manage-attendance"
-                    style={{ width: "400px", margin: "auto" }}
                     onClick={() => setViewUserAttendances(false)}
+                    aria-label="Close modal"
                   >
-                    <X size={24} />
+                    <X size={22} />
                   </button>
                 </div>
                 <ViewUserAttendances
@@ -230,121 +223,129 @@ const ManageAttendance = () => {
           <h3>
             Mark Attendance for {moment(selectedDate).format("DD-MM-YYYY")}
           </h3>
-          <table className="attendance-table">
-            <thead>
-              <tr>
-                <th>Trainer Name</th>
-                <th>Specialization</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {trainerName.map((trainer) => (
-                <tr key={trainer._id}>
-                  <td>{trainer.username || "No Name"}</td>
-                  <td>{trainer.specialization || "N/A"}</td>
-                  <td>{getAttendanceStatus(trainer._id)}</td>
-                  <td>
-                    <div className="attendance-actions">
-                      <button
-                        className={`status-button present ${
-                          getAttendanceStatus(trainer._id) === "Present"
-                            ? "active"
-                            : ""
-                        }`}
-                        onClick={() => markAttendance(trainer._id, "Present")}
-                      >
-                        Present
-                      </button>
-                      <button
-                        className={`status-button absent ${
-                          getAttendanceStatus(trainer._id) === "Absent"
-                            ? "active"
-                            : ""
-                        }`}
-                        onClick={() => markAttendance(trainer._id, "Absent")}
-                      >
-                        Absent
-                      </button>
-                    </div>
-                  </td>
+          <div className="table-responsive-attendance">
+            <table className="attendance-table">
+              <thead>
+                <tr>
+                  <th>Trainer Name</th>
+                  <th>Specialization</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {trainerName.map((trainer) => (
+                  <tr key={trainer._id}>
+                    <td>{trainer.username || "No Name"}</td>
+                    <td>{trainer.specialization || "N/A"}</td>
+                    <td>{getAttendanceStatus(trainer._id)}</td>
+                    <td>
+                      <div className="attendance-actions">
+                        <button
+                          type="button"
+                          className={`status-button present ${
+                            getAttendanceStatus(trainer._id) === "Present"
+                              ? "active"
+                              : ""
+                          }`}
+                          onClick={() => markAttendance(trainer._id, "Present")}
+                        >
+                          Present
+                        </button>
+                        <button
+                          type="button"
+                          className={`status-button absent ${
+                            getAttendanceStatus(trainer._id) === "Absent"
+                              ? "active"
+                              : ""
+                          }`}
+                          onClick={() => markAttendance(trainer._id, "Absent")}
+                        >
+                          Absent
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {/* Attendance History Section */}
         <div className="attendance-history">
           <h3>Attendance History</h3>
-          <table className="history-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Trainer Name</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {allTrainersAttendanceRecords
-                .sort((a, b) => new Date(b.date) - new Date(a.date))
-                .map((record) => (
-                  <tr key={record._id}>
-                    <td>
-                      {moment(new Date(record.date)).format("DD-MM-YYYY")}
-                    </td>
-                    <td>{record.trainerId?.username || "No Name"}</td>
-                    <td>
-                      {editingRecord === record._id ? (
-                        <select
-                          className="edit-select"
-                          value={editStatus}
-                          onChange={(e) => setEditStatus(e.target.value)}
-                        >
-                          <option value="Present">Present</option>
-                          <option value="Absent">Absent</option>
-                        </select>
-                      ) : (
-                        <span
-                          className={`status-badge-manage-attendance ${record.status.toLowerCase()}`}
-                        >
-                          {record.status}
-                        </span>
-                      )}
-                    </td>
-                    <td>
-                      {editingRecord === record._id ? (
-                        <div className="edit-actions">
-                          <button
-                            className="save-button"
-                            onClick={handleEditSave}
+          <div className="table-responsive-attendance">
+            <table className="history-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Trainer Name</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {allTrainersAttendanceRecords
+                  .sort((a, b) => new Date(b.date) - new Date(a.date))
+                  .map((record) => (
+                    <tr key={record._id}>
+                      <td>
+                        {moment(new Date(record.date)).format("DD-MM-YYYY")}
+                      </td>
+                      <td>{record.trainerId?.username || "No Name"}</td>
+                      <td>
+                        {editingRecord === record._id ? (
+                          <select
+                            className="edit-select"
+                            value={editStatus}
+                            onChange={(e) => setEditStatus(e.target.value)}
                           >
-                            <Check size={16} />
-                          </button>
-                          <button
-                            className="cancel-button"
-                            onClick={handleEditCancel}
+                            <option value="Present">Present</option>
+                            <option value="Absent">Absent</option>
+                          </select>
+                        ) : (
+                          <span
+                            className={`status-badge-manage-attendance ${record.status.toLowerCase()}`}
                           >
-                            <X size={16} />
+                            {record.status}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        {editingRecord === record._id ? (
+                          <div className="edit-actions">
+                            <button
+                              type="button"
+                              className="save-button"
+                              onClick={handleEditSave}
+                            >
+                              <Check size={16} />
+                            </button>
+                            <button
+                              type="button"
+                              className="cancel-button"
+                              onClick={handleEditCancel}
+                            >
+                              <X size={16} />
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="edit-button"
+                            onClick={() => handleEditStart(record)}
+                          >
+                            <Edit2 size={16} />
                           </button>
-                        </div>
-                      ) : (
-                        <button
-                          className="edit-button"
-                          onClick={() => handleEditStart(record)}
-                        >
-                          <Edit2 size={16} />
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-        {/* </div> */}
       </div>
 
       <Toaster

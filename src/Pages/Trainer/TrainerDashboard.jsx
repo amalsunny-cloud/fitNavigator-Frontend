@@ -80,7 +80,6 @@ const TrainerDashboard = () => {
       const response = await axios.get(
         `${import.meta.env.VITE_API_URL}/fetch-trainerdata/${trainerId}`
       );
-      // console.log("response after fetchTrainerData", response.data);
       setTrainer(response.data);
     } catch (error) {
       console.error("Error at fetchTrainerData frontend");
@@ -142,84 +141,12 @@ const TrainerDashboard = () => {
     },
   ];
 
-  const sidebarStyle = {
-    position: "fixed",
-    top: "0",
-    left: isMenuOpen ? "0" : "-400px",
-    width: "400px",
-    height: "100%",
-    background: "linear-gradient(to right, #8594e4, #37476d)",
-
-    boxShadow: "2px 0 5px rgba(0, 0, 0, 0.1)",
-    transition: "left 0.3s ease",
-    zIndex: "1000",
-    padding: "20px",
-  };
-
-  const overlayStyle = {
-    position: "fixed",
-    top: "0",
-    left: "0",
-    width: "100%",
-    height: "100%",
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    zIndex: "999",
-    display: isMenuOpen ? "block" : "none",
-  };
-
-  const buttonStyle = {
-    position: "absolute",
-    top: "10px",
-    right: "10px",
-    padding: "10px 20px",
-    backgroundColor: "#394a51",
-    width: "100px",
-    color: "#fff",
-    border: "none",
-    borderRadius: "5px",
-    cursor: "pointer",
-    margin: "0px 0px 20px 0px",
-  };
-
-  const hamburgerStyle = {
-    position: "fixed",
-    top: "10px",
-    left: "10px",
-    width: "30px",
-    height: "30px",
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "space-around",
-    cursor: "pointer",
-    zIndex: "1001",
-  };
-
-  const barStyle = {
-    width: "100%",
-    height: "4px",
-    margin: "3px",
-    marginTop: "3px",
-    backgroundColor: " #37476d",
-  };
-
-  const cardStyle = {
-    backgroundColor: "#cce5ff", // Light blue background
-    background: "linear-gradient(to right, #eeeeee, #cce5ff)",
-
-    border: "1px solid #b8daff", // Matching border color
-    borderRadius: "8px",
-    padding: "20px",
-    margin: "25px 0",
-    boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-    textAlign: "center",
-    textDecoration: "none",
-  };
 
   const linkStyle = {
     textDecoration: "none",
-    color: "#004085",
+    color: "#e2e8f0",
     fontWeight: "bold",
-    fontSize: "18px",
+    fontSize: "1rem",
   };
 
   const fetchNotificationsToTrainerDashboard = async () => {
@@ -321,6 +248,7 @@ const TrainerDashboard = () => {
       console.error("Error at fetchTrainersUsers function");
     }
   };
+
   useEffect(() => {
     fetchTrainersUsers();
     fetchAllUsersProgressOfTrainer();
@@ -355,7 +283,6 @@ const TrainerDashboard = () => {
       const fitnessGoalAccessed = latestTwoProgress[0].fitnessGoal;
 
       if (fitnessGoalAccessed === "Weight Loss") {
-        // Extract BMI values and convert to numbers
         const latestProgressData = latestTwoProgress.map(
           (entry) => entry.progressData
         );
@@ -367,13 +294,9 @@ const TrainerDashboard = () => {
         setRetrievingBmiChart(retrievingBmi);
 
         const idealBmi = 21.75;
-
-        // Calculate BMI difference for each entry
         const differencesBmi = retrievingBmi[0] - retrievingBmi[1];
-
-        // Determine progress
-        const initialBmi = retrievingBmi[1]; // Older BMI
-        const latestBmi = retrievingBmi[0]; // Latest BMI
+        const initialBmi = retrievingBmi[1];
+        const latestBmi = retrievingBmi[0];
 
         if (latestBmi < initialBmi) {
           console.log("Progress: User has lost weight (BMI is decreasing)");
@@ -383,7 +306,6 @@ const TrainerDashboard = () => {
           console.log("Progress: No change in BMI");
         }
 
-        // Calculate improvement percentage towards ideal BMI
         const progressPercentages =
           ((initialBmi - latestBmi) / (initialBmi - idealBmi)) * 100;
         const progressPercentage = progressPercentages.toFixed(2);
@@ -412,14 +334,13 @@ const TrainerDashboard = () => {
 
           return {
             measurement: key,
-
             progressPercentage: `${progressPercentage}%`,
           };
         });
 
         const totalProgressPercentages = progressComparison
-          .map((item) => parseFloat(item.progressPercentage)) // Convert "%"-string to number
-          .reduce((sum, value) => sum + value, 0); // Sum all values
+          .map((item) => parseFloat(item.progressPercentage))
+          .reduce((sum, value) => sum + value, 0);
 
         const totalProgressPercentage = totalProgressPercentages.toFixed(2);
 
@@ -445,10 +366,17 @@ const TrainerDashboard = () => {
   return (
     <>
       {/* Hamburger Menu Icon */}
-
       <div
         className="hamburger-menu"
         onClick={() => setIsMenuOpen(!isMenuOpen)}
+        role="button"
+        tabIndex={0}
+        aria-label="Toggle sidebar menu"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            setIsMenuOpen(!isMenuOpen);
+          }
+        }}
       >
         <div className="menu-bar"></div>
         <div className="menu-bar"></div>
@@ -456,7 +384,6 @@ const TrainerDashboard = () => {
       </div>
 
       {/* Overlay */}
-
       <div
         className={`sidebar-overlay ${isMenuOpen ? "active" : ""}`}
         onClick={() => setIsMenuOpen(false)}
@@ -467,42 +394,71 @@ const TrainerDashboard = () => {
         className={`glassmorphic-sidebar-trainer ${isMenuOpen ? "open" : ""}`}
       >
         <button
+          type="button"
           className="trainer-profile-button hover-scale"
-          onClick={handleShowModal}
+          onClick={() => {
+            setIsMenuOpen(false);
+            handleShowModal();
+          }}
         >
-          <Users size={18} />
-          Trainer Profile
+          <Users size={18} className="shrink-0" />
+          <span>Trainer Profile</span>
         </button>
 
         <div className="navigation-links">
-          <Link to="/trainer/trainingschedules" className="hover-scale">
-            <Calendar size={20} />
-            Schedule Manager
+          <Link
+            to="/trainer/trainingschedules"
+            className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <Calendar size={20} className="shrink-0" />
+            <span>Schedule Manager</span>
           </Link>
-          <Link to="/trainer/markuserattendance" className="hover-scale">
-            <Activity size={20} />
-            Attendance Tracker
+          <Link
+            to="/trainer/markuserattendance"
+            className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <Activity size={20} className="shrink-0" />
+            <span>Attendance Tracker</span>
           </Link>
-          <Link to="/trainer/memberperform" className="hover-scale">
-            <Award size={20} />
-            Performance Hub
+          <Link
+            to="/trainer/memberperform"
+            className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <Award size={20} className="shrink-0" />
+            <span>Performance Hub</span>
           </Link>
-          <Link to="/trainer/workoutdiet" className="hover-scale">
-            <Activity size={20} />
-            Fitness Programs
+          <Link
+            to="/trainer/workoutdiet"
+            className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <Activity size={20} className="shrink-0" />
+            <span>Fitness Programs</span>
           </Link>
-          <Link to="/trainer/messages" className="hover-scale">
-            <MessageSquare size={20} />
-            Communications
+          <Link
+            to="/trainer/messages"
+            className="hover-scale"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <MessageSquare size={20} className="shrink-0" />
+            <span>Communications</span>
           </Link>
 
           <Link
-            onClick={() => setShowPasswordModal(true)}
+            to="#"
+            onClick={(e) => {
+              e.preventDefault();
+              setIsMenuOpen(false);
+              setShowPasswordModal(true);
+            }}
             style={linkStyle}
             className="hover-scale"
           >
-            <Lock size={20} />
-            Change Password
+            <Lock size={20} className="shrink-0" />
+            <span>Change Password</span>
           </Link>
         </div>
       </div>
@@ -515,12 +471,10 @@ const TrainerDashboard = () => {
       <div className="trainer-dashboard-container">
         {/* Header */}
         <div className="dashboard-header-trainer">
-          {/* <div> */}
           <h1 className="neon-title">Training Command Center</h1>
           <p className="dashboard-subtitle">
             Welcome back, {trainer.username} 👋
           </p>
-          {/* </div> */}
         </div>
 
         {/* Stats Cards */}

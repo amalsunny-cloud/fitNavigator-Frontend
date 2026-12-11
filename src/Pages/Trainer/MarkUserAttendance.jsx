@@ -19,12 +19,6 @@ import moment from "moment";
 import toast, { Toaster } from "react-hot-toast";
 
 const MarkUserAttendance = () => {
-  // const userName = useContext(UserContext)
-    // const { userName } = useContext(UserContext);
-    // console.log("userName is :",userName);
-    
-  
-
   const [activeTab, setActiveTab] = useState("mark-attendance");
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(false);
@@ -42,15 +36,14 @@ const MarkUserAttendance = () => {
   const [fetchedAssignedTrainerUser, setFetchedAssignedTrainerUser] = useState(
     []
   );
-  // console.log(editingId);
 
   const trainerId = sessionStorage.getItem("trainerId");
 
   const fetchAssignedUsersofTrainer = async () => {
     try {
       console.log("inside the fetchAssignedUsersofTrainer function");
-      console.log("trainerId:",trainerId);
-      
+      console.log("trainerId:", trainerId);
+
       if (!trainerId) {
         console.error("Trainer ID is missing!");
         return;
@@ -61,14 +54,11 @@ const MarkUserAttendance = () => {
       );
 
       console.log("response after:", response.data.data);
-      
 
-      // Extracting user objects from assignedUsers response
       const users = response.data.data.map((item) => item.user);
-      console.log("users in 67:",users);
-      
-      setFetchedAssignedTrainerUser(users);
+      console.log("users in 67:", users);
 
+      setFetchedAssignedTrainerUser(users);
     } catch (error) {
       console.error("Error at fetchAssignedUsersofTrainer function", error);
       setFetchedAssignedTrainerUser([]);
@@ -88,19 +78,21 @@ const MarkUserAttendance = () => {
   const fetchAttendanceRecords = async () => {
     try {
       console.log("Inside fetchattendance records try block");
-      
-      setLoading(true);
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/getuserattendance/${trainerId}`);
 
-      console.log("response is 88:",response.data);
-      
-      setAttendanceRecords(response.data.data || []); // Ensure data is an array
+      setLoading(true);
+      const response = await axios.get(
+        `${import.meta.env.VITE_API_URL}/getuserattendance/${trainerId}`
+      );
+
+      console.log("response is 88:", response.data);
+
+      setAttendanceRecords(response.data.data || []);
       setError(null);
     } catch (error) {
       console.error("Error fetching attendance:", error);
       setError("Failed to load attendance records");
       toast.error("Failed to load attendance records");
-      setAttendanceRecords([]); // Set to empty array on error
+      setAttendanceRecords([]);
     } finally {
       setLoading(false);
     }
@@ -135,7 +127,6 @@ const MarkUserAttendance = () => {
     e.preventDefault();
 
     if (!attendanceForm.userId) {
-      // setError("Please fill in all required fields");
       toast.error("Please select a user");
       return;
     }
@@ -152,10 +143,8 @@ const MarkUserAttendance = () => {
       console.log(attendanceForm.userId);
       console.log(attendanceForm.status);
 
-     
       const today = new Date().toISOString().split("T")[0];
 
-      // Check if attendance already exists before submitting
       const isAlreadyMarked = getUserAttendanceToday.some(
         (record) =>
           record.userId === attendanceForm.userId && record.date === today
@@ -220,7 +209,6 @@ const MarkUserAttendance = () => {
     } catch (error) {
       console.error("Error saving attendance:", error.response);
       toast.error("Failed to save attendance");
-
     } finally {
       setLoading(false);
     }
@@ -230,9 +218,9 @@ const MarkUserAttendance = () => {
     if (error) {
       const timer = setTimeout(() => {
         setError(null);
-      }, 3000); 
+      }, 3000);
 
-      return () => clearTimeout(timer); 
+      return () => clearTimeout(timer);
     }
   }, [error]);
 
@@ -243,13 +231,11 @@ const MarkUserAttendance = () => {
   const handleEdit = (record) => {
     setAttendanceForm({
       userId: record.userId?._id.toString() || "",
-      // date: record.date,
       status: record.status,
     });
     console.log(record._id);
 
     setEditingId(record._id);
-
     setShowAttendanceForm(true);
   };
 
@@ -287,7 +273,6 @@ const MarkUserAttendance = () => {
 
   return (
     <>
-      {" "}
       <TrainerHeader />
       <div className="member-management-container-mark">
         <div className="management-card-mark">
@@ -305,6 +290,7 @@ const MarkUserAttendance = () => {
 
           <div className="tabs-mark">
             <button
+              type="button"
               className={`tab-button ${
                 activeTab === "mark-attendance" ? "active" : ""
               }`}
@@ -313,6 +299,7 @@ const MarkUserAttendance = () => {
               Mark Attendance
             </button>
             <button
+              type="button"
               className={`tab-button ${
                 activeTab === "history" ? "active" : ""
               }`}
@@ -322,7 +309,7 @@ const MarkUserAttendance = () => {
             </button>
           </div>
 
-          {/* Attendance Form - Moved outside of tab content */}
+          {/* Attendance Form */}
           {console.log("showattendanceform iss:", showAttendanceForm)}
 
           {showAttendanceForm && (
@@ -348,13 +335,7 @@ const MarkUserAttendance = () => {
                     </option>
                   ))}
                 </select>
-                {/* <input
-                type="date"
-                value={attendanceForm.date}
-                onChange={(e) => setAttendanceForm({...attendanceForm, date: e.target.value})}
-                max={today}
-                required
-              /> */}
+
                 <select
                   value={attendanceForm.status}
                   onChange={(e) => {
@@ -394,13 +375,13 @@ const MarkUserAttendance = () => {
           {activeTab === "mark-attendance" && (
             <div className="tab-content-mark-attendance">
               <button
+                type="button"
                 className="add-button"
                 onClick={() => {
                   setShowAttendanceForm(true);
                   setEditingId(null);
                   setAttendanceForm({
-                    userId: userName._id,
-                    
+                    userId: "",
                     status: "Present",
                   });
                 }}
@@ -408,84 +389,25 @@ const MarkUserAttendance = () => {
                 <Plus size={20} /> Mark Attendance
               </button>
 
-              <h3 className="section-title-mark" style={{ paddingTop: "50px" }}>
-                Today's Attendance
-              </h3>
-              <table className="members-table">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {console.log(
-                    "getUserAttendanceToday:",
-                    getUserAttendanceToday
-                  )}
-                  {getUserAttendanceToday.map((record) => (
-                    <tr key={record._id}>
-                      <td>{record.userId?.username}</td>
-                      <td>
-                        <div className="date-display">
-                          <Calendar size={16} />
-                          {/* {formatDate(record.date)} */}
-                          {moment(record.date).format("DD-MM-YYYY")}
-                        </div>
-                      </td>
-                      <td>
-                        <span className={`status-badge-mark ${record.status}`}>
-                          {record.status === "Present" ? (
-                            <UserCheck size={16} />
-                          ) : (
-                            <UserX size={16} />
-                          )}
-                          {record.status}
-                        </span>
-                      </td>
-                      <td>
-                        <div className="action-buttons">
-                          <button
-                            className="edit-button"
-                            onClick={() => handleEdit(record)}
-                          >
-                            <Edit2 size={16} />
-                          </button>
-                          <button
-                            className="delete-button"
-                            onClick={() => handleDelete(record._id)}
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                      </td>
+              <h3 className="section-title-mark">Today's Attendance</h3>
+              <div className="table-responsive-mark">
+                <table className="members-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                      <th>Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {/* Attendance History Tab */}
-          {activeTab === "history" && (
-            <div className="tab-content-history">
-              <table className="members-table">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredRecords
-                    .sort((a, b) => new Date(b.date) - new Date(a.date))
-                    .map((record) => (
-                      <tr key={record.id}>
-                        <td>{record.userId.username}</td>
+                  </thead>
+                  <tbody>
+                    {console.log(
+                      "getUserAttendanceToday:",
+                      getUserAttendanceToday
+                    )}
+                    {getUserAttendanceToday.map((record) => (
+                      <tr key={record._id}>
+                        <td>{record.userId?.username}</td>
                         <td>
                           <div className="date-display">
                             <Calendar size={16} />
@@ -493,9 +415,7 @@ const MarkUserAttendance = () => {
                           </div>
                         </td>
                         <td>
-                          <span
-                            className={`status-badge-history ${record.status}`}
-                          >
+                          <span className={`status-badge-mark ${record.status}`}>
                             {record.status === "Present" ? (
                               <UserCheck size={16} />
                             ) : (
@@ -507,13 +427,15 @@ const MarkUserAttendance = () => {
                         <td>
                           <div className="action-buttons">
                             <button
-                              className="edit-button-1"
+                              type="button"
+                              className="edit-button"
                               onClick={() => handleEdit(record)}
                             >
                               <Edit2 size={16} />
                             </button>
                             <button
-                              className="delete-button-1"
+                              type="button"
+                              className="delete-button"
                               onClick={() => handleDelete(record._id)}
                             >
                               <Trash2 size={16} />
@@ -522,8 +444,72 @@ const MarkUserAttendance = () => {
                         </td>
                       </tr>
                     ))}
-                </tbody>
-              </table>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Attendance History Tab */}
+          {activeTab === "history" && (
+            <div className="tab-content-history">
+              <div className="table-responsive-mark">
+                <table className="members-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredRecords
+                      .sort((a, b) => new Date(b.date) - new Date(a.date))
+                      .map((record) => (
+                        <tr key={record._id || record.id}>
+                          <td>{record.userId?.username}</td>
+                          <td>
+                            <div className="date-display">
+                              <Calendar size={16} />
+                              {moment(record.date).format("DD-MM-YYYY")}
+                            </div>
+                          </td>
+                          <td>
+                            <span
+                              className={`status-badge-history ${record.status}`}
+                            >
+                              {record.status === "Present" ? (
+                                <UserCheck size={16} />
+                              ) : (
+                                <UserX size={16} />
+                              )}
+                              {record.status}
+                            </span>
+                          </td>
+                          <td>
+                            <div className="action-buttons">
+                              <button
+                                type="button"
+                                className="edit-button-1"
+                                onClick={() => handleEdit(record)}
+                              >
+                                <Edit2 size={16} />
+                              </button>
+                              <button
+                                type="button"
+                                className="delete-button-1"
+                                onClick={() => handleDelete(record._id)}
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>

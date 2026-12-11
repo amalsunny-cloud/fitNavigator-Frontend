@@ -1,135 +1,184 @@
-
 .right-modal-dialog-trainer {
-    max-width: 350px;
-    margin-right: -120px !important;
-    /* margin-right: 20px !important; */
-    transform: translateX(0); 
-    /* transform: translateX(100%);  */
-    transition: transform 0.3s ease-in-out;
-  }
+  width: 100%;
+  max-width: 380px;
+  margin: 1rem auto !important;
+  padding: 0 0.5rem;
+  transition: transform 0.3s ease-in-out;
+  box-sizing: border-box;
+}
 
-
-
-  .right-side-modal-trainer .modal-content {
-    border-radius: 12px;
-    padding: 20px;
-    background-color: #f8f9fa;
-    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
-    border: none;
-    width: 350px;
+@media (min-width: 576px) {
+  .right-modal-dialog-trainer {
+    margin: 1.75rem auto !important;
+    padding: 0;
   }
-  
-  .close-modal{
-    background-color: rgb(232, 233, 232);
-  }
-  
-  .close-modal button.btn-close{
-    background-color: rgb(232, 233, 232);
+}
 
-  }
+.right-side-modal-trainer .modal-content {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 16px;
+  padding: 0.75rem;
+  background-color: #f8f9fa;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+  border: none;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.close-modal {
+  background-color: rgb(232, 233, 232);
+}
+
+.close-modal button.btn-close {
+  background-color: rgb(232, 233, 232);
+}
+
+.trainer-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.5rem 1rem 1rem 1rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 576px) {
   .trainer-profile {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 30px 0px 0px;
-    margin-top: -20px;
+    padding: 1.75rem 1.5rem 1.25rem 1.5rem;
   }
-  
-  .trainer-profile h5 {
-    margin-bottom: 10px;
-  }
-  
-  .trainer-profile p {
-    margin-bottom: 15px;
-  }
-  .trainer-profile button {
-    width: 150px;
-    margin: 2px;
-  }
-  
-  .profile-picture-container-trainer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 20px;
-  }
-  
-  .profile-picture-trainer {
-    width: 100px;
-    height: 100px;
-    border-radius: 20%;
-    overflow: hidden;
-    border: 2px solid #ddd;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #f8f9fa;
+}
 
-    
-  }
-  
-  .profile-image-trainer {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  
-  .logout-button{
-    background: rgb(196, 105, 2) !important;
+.trainer-profile-name {
+  margin: 0 0 0.45rem 0;
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  font-weight: 700;
+  color: #0f172a;
+  word-break: break-word;
+}
 
-    /* z-index: 1000; */
-  }
+.trainer-profile-specialist {
+  color: #15803d;
+  font-weight: 600;
+  margin: 0 0 1.25rem 0;
+  font-size: 0.95rem;
+  word-break: break-word;
+}
 
-  .logout-button:hover{
-    background: red !important;
-  }
-  .placeholder-image {
-    color: #888;
-    font-size: 14px;
-  }
-  
-  .image-upload-input {
-    margin-top: 10px;
-    font-size: 14px;
-    color: #333;
-    cursor: pointer;
-  }
-  .file-upload-container-trainer {
-    display: flex;
-    justify-content: center;
-  }
-  
-  .file-upload-btn-trainer {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    background: #007bff;
-    background: linear-gradient(45deg,green ,orange);
-    color: white;
-    padding: 8px 15px;
-    border-radius: 16px;
-    cursor: pointer;
-    transition: 0.3s;
-    font-weight: 500;
-    margin-top: 10px;
-  }
-  
-  .file-upload-btn-trainer:hover {
-    /* background: #0056b3; */
-    background: #89b300;
-  }
-  
-  .upload-icon {
-    width: 18px;
-    height: 18px;
-  }
-  
-  .hidden-file-input {
-    display: none;
-  }
+.trainer-profile-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  max-width: 210px;
+}
 
-  .right-side-modal-trainer .modal-header{
-    background: linear-gradient(45deg,rgb(0, 240, 236),rgb(185, 122, 6));
-    border-radius: 10px;
-    width: 310px;
-  }
+.trainer-profile-actions button,
+.trainer-profile button {
+  width: 100%;
+  max-width: 210px;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.profile-picture-container-trainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  width: 100%;
+}
+
+.profile-picture-trainer {
+  width: 104px;
+  height: 104px;
+  border-radius: 22%;
+  overflow: hidden;
+  border: 2px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e2e8f0;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+}
+
+.profile-image-trainer {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.logout-button {
+  background: rgb(196, 105, 2) !important;
+  border-color: rgb(196, 105, 2) !important;
+  color: #ffffff !important;
+}
+
+.logout-button:hover {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+}
+
+.placeholder-image {
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.image-upload-input {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+}
+
+.file-upload-container-trainer {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+.file-upload-btn-trainer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: linear-gradient(135deg, #059669 0%, #f59e0b 100%);
+  color: #ffffff;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.file-upload-btn-trainer:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.upload-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.hidden-file-input {
+  display: none;
+}
+
+.right-side-modal-trainer .modal-header {
+  width: 100%;
+  background: linear-gradient(135deg, #06b6d4 0%, #f59e0b 100%);
+  color: #0f172a;
+  border-radius: 12px;
+  padding: 0.85rem 1.1rem;
+  border-bottom: none;
+  box-sizing: border-box;
+}

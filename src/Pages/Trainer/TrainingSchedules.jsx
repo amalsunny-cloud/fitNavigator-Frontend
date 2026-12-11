@@ -30,8 +30,8 @@ const TrainingSchedules = () => {
       console.log("response of fetchAssignedUsersOfTrainer:", response.data);
 
       const mappedData = response.data.map((entry, index) => ({
-        userId: entry.user._id, // Store user ID
-        username: entry.user.username, // Store username
+        userId: entry.user._id,
+        username: entry.user.username,
       }));
       console.log("mappedData:", mappedData);
 
@@ -44,7 +44,9 @@ const TrainingSchedules = () => {
 
   const fetchSchedules = async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/add-schedules`);
+      const response = await axios.get(
+        `${import.meta.env.VITE_API_URL}/add-schedules`
+      );
       setSchedules(response.data);
     } catch (err) {
       console.error("Error fetching schedules:", err);
@@ -62,7 +64,9 @@ const TrainingSchedules = () => {
       try {
         console.log("Inside of getData function");
 
-        const response = await axios.get(`${import.meta.env.VITE_API_URL}/add-schedules`);
+        const response = await axios.get(
+          `${import.meta.env.VITE_API_URL}/add-schedules`
+        );
         console.log(response.data);
         setSchedules(response.data);
       } catch (err) {
@@ -71,8 +75,6 @@ const TrainingSchedules = () => {
     };
     getData();
   }, []);
-
-  
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -88,8 +90,6 @@ const TrainingSchedules = () => {
     }
   };
 
-  
-
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -101,7 +101,6 @@ const TrainingSchedules = () => {
         trainerId: trainerId,
       };
 
-      
       console.log("payload.date is 239:", formData.time);
 
       if (editingSchedule) {
@@ -118,7 +117,7 @@ const TrainingSchedules = () => {
         toast.success("Schedule added successfully!");
       }
 
-      await fetchSchedules(); // Refetch schedules to update the list
+      await fetchSchedules();
       setFormData({
         userId: "",
         sessionName: "",
@@ -151,7 +150,7 @@ const TrainingSchedules = () => {
       );
       toast.success("Schedule deleted successfully!");
 
-      await fetchSchedules(); // Refetch schedules after deletion
+      await fetchSchedules();
     } catch (err) {
       console.error("Error deleting schedule:", err);
       toast.error("Failed to delete schedule");
@@ -189,7 +188,7 @@ const TrainingSchedules = () => {
               onChange={handleInputChange}
               required
             />
-            <br />
+
             <input
               type="date"
               name="date"
@@ -198,7 +197,7 @@ const TrainingSchedules = () => {
               className="custom-date-input"
               required
             />
-            <br />
+
             <input
               type="time"
               name="time"
@@ -206,9 +205,9 @@ const TrainingSchedules = () => {
               onChange={handleInputChange}
               required
             />
-            <br />
+
             <button type="submit" className="buttonForAddUpdate">
-              {editingSchedule ? "Update Schedule" : "Add Schedule"}{" "}
+              {editingSchedule ? "Update Schedule" : "Add Schedule"}
             </button>
           </form>
 
@@ -217,20 +216,21 @@ const TrainingSchedules = () => {
             {schedules.length > 0 ? (
               schedules.map((schedule) => (
                 <div key={schedule._id} className="schedule-item">
-                  <div>
+                  <div className="schedule-details">
                     <p>
-                      <strong>User:</strong> <span>{schedule.userId.username}</span>
+                      <strong>User:</strong>{" "}
+                      <span>{schedule.userId.username}</span>
                     </p>
                     <p>
-                      <strong>Session:</strong> <span> {schedule.sessionName} </span>
+                      <strong>Session:</strong>{" "}
+                      <span>{schedule.sessionName}</span>
                     </p>
                     <p>
-                      <strong>Date:</strong> <span>   {" "}
-                      {moment(schedule.date).format("DD-MM-YYYY")}
-                      </span>
+                      <strong>Date:</strong>{" "}
+                      <span>{moment(schedule.date).format("DD-MM-YYYY")}</span>
                     </p>
                     <p>
-                      <strong>Time:</strong>  <span>{schedule.time}</span>
+                      <strong>Time:</strong> <span>{schedule.time}</span>
                     </p>
                   </div>
                   <div className="actions">
@@ -252,19 +252,9 @@ const TrainingSchedules = () => {
                 </div>
               ))
             ) : (
-              <div 
-      style={{ 
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '350px',  // Adjust height as needed
-        width: '100%'
-      }}
-    >
-      <p style={{ color: 'red', margin: 0 ,fontSize:"24px" }}>
-        No schedules available.
-      </p>
-    </div>
+              <div className="empty-schedules-state">
+                <p>No schedules available.</p>
+              </div>
             )}
           </div>
         </div>

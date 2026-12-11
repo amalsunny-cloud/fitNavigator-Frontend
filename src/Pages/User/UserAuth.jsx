@@ -235,7 +235,7 @@ const UserAuth = () => {
               onClick={() => setIsRegister(!isRegister)}
               className="toggle-auth hover-effect"
             >
-              {isRegister ? 'Sign In Here' : 'Register Now'}
+              {isRegister ? 'Sign In ' : 'Register'}
             </span>
           </p>
         </div>

@@ -681,7 +681,7 @@ const UserDashboard = () => {
         </div>
 
         {/* Stats Cards */}
-        <div className="metrics-grid">
+        <div className="metrics-grids">
           {stats.map((stat, index) => (
             <div
               key={index}

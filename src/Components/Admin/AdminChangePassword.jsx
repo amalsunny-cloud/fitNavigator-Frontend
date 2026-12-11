@@ -38,14 +38,12 @@ const AdminChangePassword = ({ show, onClose }) => {
 
       console.log("response after admin-change-password in 35:", response.data);
 
-      
-        toast.success("Password changed successfully!");
-        setFormData({
-          newPassword: "",
-          confirmPassword: "",
-        });
-        onClose();
-      
+      toast.success("Password changed successfully!");
+      setFormData({
+        newPassword: "",
+        confirmPassword: "",
+      });
+      onClose();
     } catch (error) {
       toast.error(error.response?.data?.message || error.message);
       console.error("Error at front admin-change-password");
@@ -63,8 +61,10 @@ const AdminChangePassword = ({ show, onClose }) => {
           <div className="modal-header-admin-change-password">
             <h2>Change Password</h2>
             <button
+              type="button"
               onClick={onClose}
               className="close-btn-admin-change-password"
+              aria-label="Close modal"
             >
               <X size={20} />
             </button>
@@ -74,10 +74,6 @@ const AdminChangePassword = ({ show, onClose }) => {
             onSubmit={adminChangePasswordSubmit}
             className="password-form-admin-change-password"
           >
-            <div className="form-group-admin-change-password">
-              
-            </div>
-
             <div className="form-group-admin-change-password">
               <Lock size={18} className="input-icon-admin-change-password" />
               <input
@@ -122,7 +118,7 @@ const AdminChangePassword = ({ show, onClose }) => {
                 ) : (
                   <>
                     <Check size={16} />
-                    Confirm Change
+                    <span>Confirm Change</span>
                   </>
                 )}
               </button>
