@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useRef } from "react";
 import axios from "axios";
 import { Plus, Trash2, Calendar, Search } from "lucide-react";
 import "../../Styles/MessagesUser.css";
@@ -8,6 +8,7 @@ import Header from "../../Components/Header";
 import { MessageContext } from "../../Context/MessageContext";
 import mail from "../../assets/mail.png";
 import toast, { Toaster } from "react-hot-toast";
+import { socket } from "../../socket";
 
 const MessagesUser = () => {
   const { userName } = useContext(UserContext);
@@ -19,11 +20,14 @@ const MessagesUser = () => {
   const [messagesSent, setMessagesSent] = useState([]);
   const [adminMessagesReceived, setAdminMessagesReceived] = useState([]);
   const [trainerMessagesReceived, setTrainerMessagesReceived] = useState([]);
+  const [assignedTrainerId, setAssignedTrainerId] = useState(null);
+  const [isTrainerTyping, setIsTrainerTyping] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [newMessage, setNewMessage] = useState("");
   const [selectedUser, setSelectedUser] = useState("");
 
+  const typingTimeoutRef = useRef(null);
   const userId = sessionStorage.getItem("userId");
   console.log("userId is:", userId);
   const token = sessionStorage.getItem("userToken");
@@ -32,7 +36,109 @@ const MessagesUser = () => {
   useEffect(() => {
     fetchReceivedMessages();
     fetchSentMessages();
+    fetchAssignedTrainer();
   }, []);
+
+  // Connect Socket.IO, join user's private room, and listen for live events
+  useEffect(() => {
+    if (!userId) return;
+
+    socket.connect();
+    socket.emit("join_room", userId);
+
+    const handleIncomingMessage = ({ type, message }) => {
+      if (!message) return;
+
+      if (type === "trainer") {
+        setTrainerMessagesReceived((prev) => {
+          const exists = prev.some((item) => item._id === message._id);
+          return exists ? prev : [message, ...prev];
+        });
+        toast.success("New message from your trainer");
+      } else if (type === "admin") {
+        setAdminMessagesReceived((prev) => {
+          const exists = prev.some((item) => item._id === message._id);
+          return exists ? prev : [message, ...prev];
+        });
+        toast.success("New message from admin");
+      }
+
+      setMessagesUpdated((prev) => !prev);
+    };
+
+    const handleMessageApproved = ({ message }) => {
+
+
+      if (message?._id) {
+        setMessagesSent((prev) =>
+          prev.map((item) =>
+            item._id === message._id
+              ? {
+                  ...item,
+                  status: "approved",
+                  seen: true,
+                  approvedAt: message.approvedAt || new Date().toISOString(),
+                }
+              : item
+          )
+        );
+      }
+
+
+      toast.success(
+        message?.text
+          ? `Trainer approved: "${message.text}"`
+          : "Your message was approved by your trainer"
+      );
+      setMessagesUpdated((prev) => !prev);
+    };
+
+
+
+
+
+    const handleMessageDeleted = ({ messageId, source }) => {
+      if (!messageId) return;
+
+      if (source === "trainer_to_user" || !source) {
+        setTrainerMessagesReceived((prev) =>
+          prev.filter((msg) => msg._id !== messageId)
+        );
+      }
+    };
+
+    const handleUserTyping = () => setIsTrainerTyping(true);
+    const handleUserStopTyping = () => setIsTrainerTyping(false);
+
+    socket.on("new_incoming_message", handleIncomingMessage);
+    socket.on("message_approved", handleMessageApproved);
+    socket.on("message_deleted", handleMessageDeleted);
+    socket.on("user_typing", handleUserTyping);
+    socket.on("user_stop_typing", handleUserStopTyping);
+
+    return () => {
+      socket.off("new_incoming_message", handleIncomingMessage);
+      socket.off("message_approved", handleMessageApproved);
+      socket.off("message_deleted", handleMessageDeleted);
+      socket.off("user_typing", handleUserTyping);
+      socket.off("user_stop_typing", handleUserStopTyping);
+      socket.disconnect();
+    };
+  }, [userId, setMessagesUpdated]);
+
+  const fetchAssignedTrainer = async () => {
+    if (!userId) return;
+    try {
+      const trainerResponse = await axios.get(
+        `${import.meta.env.VITE_API_URL}/user-messages/${userId}`
+      );
+      if (trainerResponse.data?.trainerId) {
+        setAssignedTrainerId(trainerResponse.data.trainerId);
+      }
+    } catch (err) {
+      console.error("Failed to fetch assigned trainer:", err);
+    }
+  };
 
   const fetchReceivedMessages = async () => {
     try {
@@ -94,6 +200,18 @@ const MessagesUser = () => {
     }
   };
 
+  const handleInputChange = (e) => {
+    setNewMessage(e.target.value);
+
+    if (!assignedTrainerId) return;
+    socket.emit("typing", { toRoomId: assignedTrainerId, senderName: "Member" });
+
+    clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = setTimeout(() => {
+      socket.emit("stop_typing", { toRoomId: assignedTrainerId });
+    }, 1200);
+  };
+
   const userMessageToTrainer = async (userId, messageText) => {
     try {
       console.log("Inside the userMessageToTrainer function");
@@ -104,20 +222,25 @@ const MessagesUser = () => {
         return;
       }
 
-      const trainerResponse = await axios.get(
-        `${import.meta.env.VITE_API_URL}/user-messages/${userId}`
-      );
-      console.log("trainerResponse is:", trainerResponse);
+      let trainerId = assignedTrainerId;
+      if (!trainerId) {
+        const trainerResponse = await axios.get(
+          `${import.meta.env.VITE_API_URL}/user-messages/${userId}`
+        );
+        console.log("trainerResponse is:", trainerResponse);
 
-      if (!trainerResponse.data.trainerId) {
-        console.error("No trainer assigned to this user.");
-        return;
+        if (!trainerResponse.data.trainerId) {
+          console.error("No trainer assigned to this user.");
+          return;
+        }
+
+        trainerId = trainerResponse.data.trainerId;
+        setAssignedTrainerId(trainerId);
       }
 
-      const trainerId = trainerResponse.data.trainerId;
       console.log("Trainer ID fetched:", trainerId);
 
-      const newMessage = {
+      const newMessagePayload = {
         trainer: trainerId,
         user: userId,
         text: messageText,
@@ -125,10 +248,10 @@ const MessagesUser = () => {
       };
 
       console.log("after newMessage");
-      console.log("Sending message:", newMessage);
+      console.log("Sending message:", newMessagePayload);
       const response = await axios.post(
         `${import.meta.env.VITE_API_URL}/user-messages`,
-        newMessage,
+        newMessagePayload,
         {
           headers: { "Content-Type": "application/json" },
         }
@@ -154,6 +277,9 @@ const MessagesUser = () => {
     }
     try {
       await userMessageToTrainer(userId, newMessage);
+      if (assignedTrainerId) {
+        socket.emit("stop_typing", { toRoomId: assignedTrainerId });
+      }
       setNewMessage("");
       await fetchSentMessages();
       setError(null);
@@ -192,6 +318,9 @@ const MessagesUser = () => {
           <h2 className="card-title-message-user">Message Management</h2>
 
           {error && <div className="error-message">{error}</div>}
+          {isTrainerTyping && (
+            <div className="typing-indicator">Trainer is typing...</div>
+          )}
 
           <div className="tabs-message-user">
             <button
@@ -221,7 +350,8 @@ const MessagesUser = () => {
                     type="text"
                     placeholder="Write a message to trainer..."
                     value={newMessage}
-                    onChange={(e) => setNewMessage(e.target.value)}
+                    onChange={handleInputChange}
+                    onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
                     disabled={loading}
                   />
                 </div>
@@ -242,47 +372,72 @@ const MessagesUser = () => {
                     <tr>
                       <th>Message</th>
                       <th>Date</th>
+                      <th>Status</th>
                       <th className="actions-col">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan="3" className="loading">
+                        <td colSpan="4" className="loading">
                           Loading...
                         </td>
                       </tr>
                     ) : messagesSent.length === 0 ? (
                       <tr>
-                        <td colSpan="3" className="text-center empty-cell">
+                        <td colSpan="4" className="text-center empty-cell">
                           No messages sent
                         </td>
                       </tr>
                     ) : (
-                      messagesSent.map((msg) => (
-                        <tr key={msg._id}>
-                          <td className="message-text-cell">{msg.text}</td>
-                          <td>
-                            <div className="date-display">
-                              <Calendar size={16} aria-hidden="true" />
-                              <span>
-                                {moment(msg.timestamp).format("DD-MM-YYYY")}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="actions-cell">
-                            <button
-                              type="button"
-                              className="delete-button"
-                              onClick={() => handleDeleteMessage(msg._id)}
-                              disabled={loading}
-                              aria-label="Delete message"
-                            >
-                              <Trash2 size={18} aria-hidden="true" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))
+                      messagesSent.map((msg) => {
+                        const isApproved =
+                          msg.status === "approved" || msg.seen === true;
+
+                        return (
+                          <tr key={msg._id}>
+                            <td className="message-text-cell">{msg.text}</td>
+                            <td>
+                              <div className="date-display">
+                                <Calendar size={16} aria-hidden="true" />
+                                <span>
+                                  {moment(msg.timestamp).format("DD-MM-YYYY")}
+                                </span>
+                              </div>
+                            </td>
+                            <td>
+                              {isApproved ? (
+                                <span
+                                  style={{
+                                    color: "#4CAF50",
+                                    fontWeight: "600",
+                                  }}
+                                >
+                                  Approved
+                                  {msg.approvedAt
+                                    ? ` (${moment(msg.approvedAt).format("HH:mm")})`
+                                    : ""}
+                                </span>
+                              ) : (
+                                <span style={{ color: "#94a3b8" }}>
+                                  Pending
+                                </span>
+                              )}
+                            </td>
+                            <td className="actions-cell">
+                              <button
+                                type="button"
+                                className="delete-button"
+                                onClick={() => handleDeleteMessage(msg._id)}
+                                disabled={loading}
+                                aria-label="Delete message"
+                              >
+                                <Trash2 size={18} aria-hidden="true" />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>

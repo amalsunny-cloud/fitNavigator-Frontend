@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useRef } from "react";
 import axios from "axios";
 import { Plus, Trash2, Calendar } from "lucide-react";
 import "../../Styles/TrainerMessages.css";
@@ -7,6 +7,7 @@ import { UserContext } from "../../Context/UserContext";
 import { Search } from "lucide-react";
 import moment from "moment";
 import { MessageContext } from "../../Context/MessageContext";
+import { socket } from "../../socket";
 
 import toast, { Toaster } from "react-hot-toast";
 
@@ -26,9 +27,12 @@ const Messages = () => {
   const [newMessage, setNewMessage] = useState("");
   const [selectedUser, setSelectedUser] = useState("");
   const [fetchedUsers, setFetchedUsers] = useState([]);
+  const [assignedUserMap, setAssignedUserMap] = useState({});
+  const [isUserTyping, setIsUserTyping] = useState(false);
   const [userToTrainerMessagesMessages, setUserToTrainerMessagesMessages] =
     useState([]);
 
+  const typingTimeoutRef = useRef(null);
   const trainerId = sessionStorage.getItem("trainerId");
   console.log("trainerId is:", trainerId);
 
@@ -40,12 +44,22 @@ const Messages = () => {
       );
 
       console.log("fetchedUsers:", fetchedResponse.data);
-      const mappedUsers = fetchedResponse.data.map(
-        (user, index) => user.user.username
-      );
+      const userIdByUsername = {};
+      const mappedUsers = fetchedResponse.data
+        .map((assignment) => {
+          if (assignment?.user?.username) {
+            if (assignment?.user?._id) {
+              userIdByUsername[assignment.user.username] = assignment.user._id;
+            }
+            return assignment.user.username;
+          }
+          return null;
+        })
+        .filter(Boolean);
 
       console.log("mappedUsers:", mappedUsers);
 
+      setAssignedUserMap(userIdByUsername);
       setFetchedUsers(mappedUsers);
     } catch (error) {
       console.error("Error at frontend fetchAssignedUsers");
@@ -59,6 +73,81 @@ const Messages = () => {
     fetchSentMessages();
     fetchUserToTrainerMessages();
   }, []);
+
+  // Connect Socket.IO, join trainer's private room, and listen for live events
+  useEffect(() => {
+    if (!trainerId) return;
+
+    socket.connect();
+    socket.emit("join_room", trainerId);
+
+    const handleNewUserMessage = ({ message }) => {
+      if (!message) return;
+
+      setUserToTrainerMessagesMessages((prev) => {
+        const exists = prev.some((item) => item._id === message._id);
+        return exists ? prev : [message, ...prev];
+      });
+
+      toast.success(
+        message?.user?.username
+          ? `New message from ${message.user.username}`
+          : "New message from a member"
+      );
+    };
+
+    const handleIncomingMessage = ({ type, message }) => {
+      if (type === "admin" && message) {
+        setMessagesReceived((prev) => {
+          if (
+            message.sentTo !== "Trainers" &&
+            message.sentTo !== "All Members"
+          ) {
+            return prev;
+          }
+          const exists = prev.some((item) => item._id === message._id);
+          return exists ? prev : [message, ...prev];
+        });
+        toast.success("New message from admin");
+      }
+    };
+
+
+
+
+
+
+    const handleMessageDeleted = ({ messageId, source }) => {
+  if (!messageId) return;
+
+  if (source === "user_to_trainer" || !source) {
+    setUserToTrainerMessagesMessages((prev) =>
+      prev.filter((msg) => msg._id !== messageId)
+    );
+  }
+};
+
+socket.on("message_deleted", handleMessageDeleted);
+
+
+
+    const handleUserTyping = () => setIsUserTyping(true);
+    const handleUserStopTyping = () => setIsUserTyping(false);
+
+    socket.on("new_user_message", handleNewUserMessage);
+    socket.on("new_incoming_message", handleIncomingMessage);
+    socket.on("user_typing", handleUserTyping);
+    socket.on("user_stop_typing", handleUserStopTyping);
+
+    return () => {
+      socket.off("new_user_message", handleNewUserMessage);
+      socket.off("new_incoming_message", handleIncomingMessage);
+      socket.off("message_deleted", handleMessageDeleted);
+      socket.off("user_typing", handleUserTyping);
+      socket.off("user_stop_typing", handleUserStopTyping);
+      socket.disconnect();
+    };
+  }, [trainerId]);
 
   const fetchReceivedMessages = async () => {
     try {
@@ -120,6 +209,20 @@ const Messages = () => {
     }
   };
 
+  const handleMessageInputChange = (e) => {
+    setNewMessage(e.target.value);
+
+    const targetUserId = assignedUserMap[selectedUser];
+    if (!targetUserId) return;
+
+    socket.emit("typing", { toRoomId: targetUserId, senderName: "Trainer" });
+
+    clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = setTimeout(() => {
+      socket.emit("stop_typing", { toRoomId: targetUserId });
+    }, 1200);
+  };
+
   const handleAddMessage = async () => {
     if (!newMessage.trim() || !selectedUser) {
       toast.error("Please select a user and enter a message");
@@ -139,6 +242,10 @@ const Messages = () => {
       );
 
       if (response.data.status === "success") {
+        const targetUserId = assignedUserMap[selectedUser];
+        if (targetUserId) {
+          socket.emit("stop_typing", { toRoomId: targetUserId });
+        }
         await fetchSentMessages();
         setNewMessage("");
         setSelectedUser("");
@@ -215,6 +322,9 @@ const Messages = () => {
           <h2 className="card-title">Message Management</h2>
 
           {error && <div className="error-message">{error}</div>}
+          {isUserTyping && (
+            <div className="typing-indicator">Member is typing...</div>
+          )}
 
           <div className="tabss">
             <button
@@ -260,7 +370,8 @@ const Messages = () => {
                     type="text"
                     placeholder=" Write a message..."
                     value={newMessage}
-                    onChange={(e) => setNewMessage(e.target.value)}
+                    onChange={handleMessageInputChange}
+                    onKeyDown={(e) => e.key === "Enter" && handleAddMessage()}
                     disabled={loading}
                   />
                 </div>
