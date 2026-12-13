@@ -444,7 +444,7 @@ const AdminDashboard = () => {
       />
 
       <div className="dashboard-header-admin">
-        <h1 className="neon-title">Admin Command Center</h1>
+        <h1 className="neon-title">Admin Dashboard</h1>
         <p className="dashboard-subtitle">Welcome back, {admin.username} 👋</p>
       </div>
 

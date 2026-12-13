@@ -55,7 +55,12 @@ const MessagesUser = () => {
           return exists ? prev : [message, ...prev];
         });
         toast.success("New message from your trainer");
+
       } else if (type === "admin") {
+        if (message.sentTo !== "Users" && message.sentTo !== "All Members") {
+          return;
+        }
+
         setAdminMessagesReceived((prev) => {
           const exists = prev.some((item) => item._id === message._id);
           return exists ? prev : [message, ...prev];
@@ -104,8 +109,14 @@ const MessagesUser = () => {
         setTrainerMessagesReceived((prev) =>
           prev.filter((msg) => msg._id !== messageId)
         );
+      } else if (source === "admin") {
+        setAdminMessagesReceived((prev) =>
+          prev.filter((msg) => msg._id !== messageId)
+        );
       }
     };
+
+    
 
     const handleUserTyping = () => setIsTrainerTyping(true);
     const handleUserStopTyping = () => setIsTrainerTyping(false);
@@ -370,13 +381,15 @@ const MessagesUser = () => {
                 <table className="messages-table">
                   <thead>
                     <tr>
-                      <th>Message</th>
-                      <th>Date</th>
-                      <th>Status</th>
-                      <th className="actions-col">Actions</th>
+                      <th style={{ textAlign: "center" }}>Message</th>
+                      <th style={{ textAlign: "center" }}>Date</th>
+                      <th style={{ textAlign: "center" }}>Status</th>
+                      <th className="actions-col" style={{ textAlign: "center" }}>
+                        Actions
+                      </th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody style={{ textAlign: "center" }}>
                     {loading ? (
                       <tr>
                         <td colSpan="4" className="loading">
@@ -453,10 +466,10 @@ const MessagesUser = () => {
                   <table className="messages-table">
                     <thead>
                       <tr>
-                        <th>Message</th>
-                        <th>Subject</th>
-                        <th>From</th>
-                        <th>Date</th>
+                        <th style={{ textAlign: "center" }}>Message</th>
+                        <th style={{ textAlign: "center" }}>Subject</th>
+                        <th style={{ textAlign: "center" }}>From</th>
+                        <th style={{ textAlign: "center" }}>Date</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -475,10 +488,12 @@ const MessagesUser = () => {
                       ) : (
                         adminMessagesReceived.map((msg) => (
                           <tr key={msg._id}>
-                            <td className="message-text-cell">{msg.message}</td>
-                            <td>{msg.subject}</td>
-                            <td>Admin</td>
-                            <td>
+                            <td className="message-text-cell" style={{ textAlign: "center" }}>
+                              {msg.message}
+                            </td>
+                            <td style={{ textAlign: "center" }}>{msg.subject}</td>
+                            <td style={{ textAlign: "center" }}>Admin</td>
+                            <td style={{ textAlign: "center" }}>
                               <div className="date-display">
                                 <Calendar size={16} aria-hidden="true" />
                                 <span>
@@ -500,9 +515,9 @@ const MessagesUser = () => {
                   <table className="messages-table">
                     <thead>
                       <tr>
-                        <th>Message</th>
-                        <th>From</th>
-                        <th>Date</th>
+                        <th style={{ textAlign: "center" }}>Message</th>
+                        <th style={{ textAlign: "center" }}>From</th>
+                        <th style={{ textAlign: "center" }}>Date</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -521,9 +536,11 @@ const MessagesUser = () => {
                       ) : (
                         trainerMessagesReceived.map((msg) => (
                           <tr key={msg._id}>
-                            <td className="message-text-cell">{msg.text}</td>
-                            <td>Trainer</td>
-                            <td>
+                            <td className="message-text-cell" style={{ textAlign: "center" }}>
+                              {msg.text}
+                            </td>
+                            <td style={{ textAlign: "center" }}>Trainer</td>
+                            <td style={{ textAlign: "center" }}>
                               <div className="date-display">
                                 <Calendar size={16} aria-hidden="true" />
                                 <span>

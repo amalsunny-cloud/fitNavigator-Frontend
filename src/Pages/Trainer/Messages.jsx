@@ -124,6 +124,10 @@ const Messages = () => {
     setUserToTrainerMessagesMessages((prev) =>
       prev.filter((msg) => msg._id !== messageId)
     );
+  } else if (source === "admin") {
+    setMessagesReceived((prev) =>
+      prev.filter((msg) => msg._id !== messageId)
+    );
   }
 };
 

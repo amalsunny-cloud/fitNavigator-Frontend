@@ -85,18 +85,20 @@
 }
 
 .dashboard-header-admin {
-  margin-bottom: 0 !important;
-  text-align: left;
-  width: 100%;
-  max-width: 100%;
-  background-color: rgb(8, 35, 17);
-  padding: 0.9rem 1rem 0.9rem 3.85rem;
+  margin-bottom: 0rem !important;
+  padding: 1.15rem 1.25rem 1.75rem 3.75rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.5rem 1.25rem;
-  box-sizing: border-box;
+  /* text-align: left; */
+  /* width: 100%;
+  max-width: 100%; */
+  background-color: rgba(7, 33, 65, 0.77);
+  gap: 1rem;
+  /* box-sizing: border-box; */
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+
 }
 
 @media (min-width: 640px) {
